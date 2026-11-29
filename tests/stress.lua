@@ -1407,6 +1407,14 @@ do
 end
 
 -- =============================================================================
+section '17 cross-integration edge cases'
+-- =============================================================================
+-- Each case layers state from several subsystems (reload x windows x diagnostics,
+-- save x format x notify, LSP x buffers x reload, theme/session x cwd). In its
+-- own file so this entry point stays a list of sections.
+dofile(root .. '/tests/stress_cross.lua').run(H, TMP)
+
+-- =============================================================================
 -- child sections (need a pristine nvim / can hang)
 -- =============================================================================
 local CHILDREN = { 'boot', 'keymaps', 'terminal', 'dashboard', 'themes' }
