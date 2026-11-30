@@ -18,6 +18,10 @@ M._progress = { at = 0, s = '' }
 -- ColorScheme since :colorscheme wipes custom highlights.
 M._icons = {} -- [ft] = icon-segment string or false
 M._bar_bg = nil
+-- Shared by the statusline and vim.diagnostic.status()'s format callback.
+local diag_icons = vim.g.have_nerd_font and { vim.fn.nr2char(0xf057), vim.fn.nr2char(0xf071), vim.fn.nr2char(0xf05a), vim.fn.nr2char(0xf0eb) }
+  or { 'E', 'W', 'I', 'H' }
+local diag_hls = { 'SL_diag_e', 'SL_diag_w', 'SL_diag_i', 'SL_diag_h' }
 
 function M._count_diags(buf)
   -- ponytail: count() reads the diagnostic cache by severity in one pass;
@@ -182,6 +186,21 @@ function M.setup_lualine()
     hl('SL_diag_h', mid_bg, c.hint)
   end
   define_hl()
+  -- 0.12's native statusline component counts diagnostics itself; one format
+  -- callback keeps the severity glyphs/colors identical to the old hand-built
+  -- segments without a per-buffer cache on the redraw path.
+  vim.diagnostic.config {
+    status = {
+      format = function(counts)
+        local parts = {}
+        for i = 1, 4 do
+          local n = counts[i] or 0
+          if n > 0 then parts[#parts + 1] = ('%%#%s#%s%d%%*'):format(diag_hls[i], diag_icons[i], n) end
+        end
+        return table.concat(parts, ' ')
+      end,
+    },
+  }
   -- ponytail: augroups matter here — `<leader>ur` re-runs setup(), and
   -- ungrouped autocmds accumulated one copy per reload (measured: 3 reloads
   -- turned 1 RecordingLeave handler into 5).
@@ -280,18 +299,10 @@ function M.setup_lualine()
       if d.removed and d.removed > 0 then parts[#parts + 1] = '%#SL_diff_delete#-' .. d.removed .. '%#SL_b_' .. key .. '#' end
       diff_s = table.concat(parts, ' ')
     end
-    -- diagnostics — cached counts (refreshed on DiagnosticChanged), not get() per redraw
+    -- diagnostics — native status() (0.12); the format callback owns glyphs/colors
     local buf0 = vim.api.nvim_get_current_buf()
-    local cnt = M._diag_counts[buf0] or M._count_diags(buf0)
-    -- nerd glyphs with per-severity color so severity reads without counting
-    local icons = vim.g.have_nerd_font and { vim.fn.nr2char(0xf057), vim.fn.nr2char(0xf071), vim.fn.nr2char(0xf05a), vim.fn.nr2char(0xf0eb) }
-      or { 'E', 'W', 'I', 'H' }
-    local diag_parts = {}
-    if cnt.e > 0 then diag_parts[#diag_parts + 1] = '%#SL_diag_e#' .. icons[1] .. cnt.e .. hl_b end
-    if cnt.w > 0 then diag_parts[#diag_parts + 1] = '%#SL_diag_w#' .. icons[2] .. cnt.w .. hl_b end
-    if cnt.i > 0 then diag_parts[#diag_parts + 1] = '%#SL_diag_i#' .. icons[3] .. cnt.i .. hl_b end
-    if cnt.h > 0 then diag_parts[#diag_parts + 1] = '%#SL_diag_h#' .. icons[4] .. cnt.h .. hl_b end
-    local diag_s = table.concat(diag_parts, ' ')
+    local diag_s = vim.diagnostic.status(buf0)
+    if diag_s ~= '' then diag_s = diag_s .. hl_b end
 
     local b_parts = {}
     if branch_s ~= '' then b_parts[#b_parts + 1] = branch_s end

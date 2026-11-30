@@ -47,6 +47,39 @@ vim.api.nvim_create_autocmd('BufReadPost', {
   end,
 })
 
+-- Show user marks (a-z/A-Z) in the sign column without a plugin. MarkSet also
+-- fires on deletion with line == 0, so a cleared mark never leaves a stale sign.
+do
+  local ns = vim.api.nvim_create_namespace 'user-marks'
+  local ids = {} -- [buf][name] = extmark id
+  local grp = vim.api.nvim_create_augroup('user-mark-signs', { clear = true })
+  vim.api.nvim_create_autocmd('MarkSet', {
+    group = grp,
+    callback = function(ev)
+      local data = ev.data or {}
+      local name, line = data.name, data.line
+      if not name then return end
+      ids[ev.buf] = ids[ev.buf] or {}
+      local old = ids[ev.buf][name]
+      if old then
+        pcall(vim.api.nvim_buf_del_extmark, ev.buf, ns, old)
+        ids[ev.buf][name] = nil
+      end
+      if line and line > 0 then
+        local ok, id = pcall(vim.api.nvim_buf_set_extmark, ev.buf, ns, line - 1, 0, {
+          sign_text = name,
+          sign_hl_group = 'Special',
+        })
+        if ok then ids[ev.buf][name] = id end
+      end
+    end,
+  })
+  vim.api.nvim_create_autocmd({ 'BufDelete', 'BufWipeout' }, {
+    group = grp,
+    callback = function(ev) ids[ev.buf] = nil end,
+  })
+end
+
 -- Indent-guide colors follow the active theme via links (old hlchunk look:
 -- dim guides, accented current chunk). Re-applied on ColorScheme because
 -- :colorscheme wipes custom highlights — the previous hardcoded hexes

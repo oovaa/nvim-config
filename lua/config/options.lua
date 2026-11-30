@@ -157,6 +157,10 @@ vim.o.undofile = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.completeopt = 'menu,menuone,noselect,preview'
+-- 0.12 native insert-mode autocomplete (the literal `vim.o.complete` is the
+-- source string and is already populated: `.,w,b,u,t`). Blink owns <Tab>; this
+-- only adds the built-in "as you type" popup from those same sources.
+vim.o.autocomplete = true
 -- GREP: use ripgrep for :grep/:lgrep (faster than GNU grep, respects .gitignore)
 vim.o.grepprg = 'rg --vimgrep --smart-case --hidden'
 vim.o.grepformat = '%f:%l:%c:%m'
