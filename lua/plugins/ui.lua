@@ -199,7 +199,10 @@ return {
       { '<leader>ty', function() require('snacks').picker.colorschemes() end, desc = 'Switch [T]heme (picker)' },
       -- Profiler (snacks): toggle/see traces without the old profile.nvim stack.
       { '<leader>pp', function() require('snacks').toggle.get('profiler'):toggle() end, desc = 'Toggle [P]rofiler' },
-      { '<leader>ph', function() require('snacks').toggle.get('profiler_highlights'):toggle() end, desc = 'Toggle Profiler [H]ighlights' },
+      -- ponytail: use the safe wrapper — the built-in toggle calls ui.show()
+      -- before loc.load(), so pressing this before any profile exists raises
+      -- E5108 in snacks/profiler/loc.lua (user_config is nil).
+      { '<leader>ph', function() require('snacks').profiler.highlight() end, desc = 'Toggle Profiler [H]ighlights' },
       { '<leader>ps', function() require('snacks').profiler.scratch() end, desc = 'Open [P]rofiler [S]cratch' },
     },
   },
