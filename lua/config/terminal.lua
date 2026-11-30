@@ -117,7 +117,9 @@ end
 local function new_float(cmd)
   local width = math.floor(vim.o.columns * 0.85)
   local height = math.floor(vim.o.lines * 0.85)
-  vim.api.nvim_open_win(vim.api.nvim_create_buf(false, true), true, {
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].bufhidden = 'wipe'
+  vim.api.nvim_open_win(buf, true, {
     relative = 'editor',
     width = width,
     height = height,
