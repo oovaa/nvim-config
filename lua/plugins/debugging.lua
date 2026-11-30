@@ -43,7 +43,7 @@ return {
       dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() end
       dap.listeners.before.event_terminated['dapui_config'] = function() dapui.close() end
       dap.listeners.before.event_exited['dapui_config'] = function() dapui.close() end
-      dap.listeners.before.event_disconnect['dapui_config'] = function() dapui.close() end
+      dap.listeners.before.disconnect['dapui_config'] = function() dapui.close() end
 
       -- dap-python takes setup(python_path). System python3 has no debugpy
       -- import here; Mason ships a working adapter at mason/bin/debugpy-adapter
