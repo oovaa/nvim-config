@@ -240,6 +240,21 @@ require('lazy').setup({
   },
 })
 
+-- lazy.nvim 11.17.5: Render.new() leaves `locations` nil until the first
+-- throttled update(), but the Lazy UI's <cr> mapping reaches get_plugin() in
+-- that window -> E5108 ipairs(nil). Initialize it at construction so every
+-- reader (get_plugin/get_row/next/prev) is safe before the first render.
+local render = require 'lazy.view.render'
+if not render._locations_init then
+  render._locations_init = true
+  local new_render = render.new
+  function render.new(view)
+    local self = new_render(view)
+    self.locations = {}
+    return self
+  end
+end
+
 -- BUILTIN UI: statusline/tabline/dashboard (replaces lualine/bufferline/alpha)
 require('custom.ui.init').setup()
 
