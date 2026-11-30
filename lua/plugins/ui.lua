@@ -43,6 +43,15 @@ return {
       },
       input = { enabled = true },
       notifier = { enabled = true },
+      -- ponytail: vim.loader's bytecode hides source paths as "@vim/loader",
+      -- which makes snacks' profiler readfile() a directory and raise E484 on
+      -- stop. Drop that one traced function (lazy's cache.find) so :Lazy
+      -- profile / <leader>pp stop cleanly.
+      profiler = {
+        filter_fn = {
+          ['^lazy%.core%.cache%.find$'] = false,
+        },
+      },
       -- ponytail: picker + explorer own daily search/files
       -- (no plenary, faster).
       picker = {
@@ -188,6 +197,10 @@ return {
       -- preview included); choice persists via custom/ui/theme.lua.
       -- ponytail: keys entry (not keymaps.lua) so snacks lazy-loads on first press.
       { '<leader>ty', function() require('snacks').picker.colorschemes() end, desc = 'Switch [T]heme (picker)' },
+      -- Profiler (snacks): toggle/see traces without the old profile.nvim stack.
+      { '<leader>pp', function() require('snacks').toggle.get('profiler'):toggle() end, desc = 'Toggle [P]rofiler' },
+      { '<leader>ph', function() require('snacks').toggle.get('profiler_highlights'):toggle() end, desc = 'Toggle Profiler [H]ighlights' },
+      { '<leader>ps', function() require('snacks').profiler.scratch() end, desc = 'Open [P]rofiler [S]cratch' },
     },
   },
 

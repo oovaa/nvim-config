@@ -118,6 +118,12 @@ vim.api.nvim_create_user_command('StartupTime', function()
   end
 end, { desc = 'Profile Neovim startup time' })
 
+-- Native 0.12 LSP health (servers, capabilities, attached clients) is one
+-- command away; no need to duplicate those probes in config.health.
+vim.api.nvim_create_user_command('NvimCheckLsp', function() vim.cmd 'checkhealth vim.lsp' end, {
+  desc = 'Check native LSP health (:checkhealth vim.lsp)',
+})
+
 -- THEME: persistence + mode-colored line numbers live in custom/ui/theme.lua.
 -- Must run BEFORE lazy setup: restores builtin schemes early; the tokyonight
 -- spec (lua/plugins/colorscheme.lua) re-restores after theme plugins are on rtp.
@@ -218,6 +224,9 @@ require('lazy').setup({
       },
     },
   },
+  -- Startup profiling: costs a little overhead, but powers :Lazy profile and
+  -- tells us which plugin/require actually slows startup when it drifts.
+  profiling = { loader = true, require = true },
   -- Lazy.nvim UI configuration
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
