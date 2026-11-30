@@ -67,16 +67,10 @@ return {
       }
       -- gss<surrounding> to surround current line (e.g. gss" -> "line")
       vim.keymap.set('n', 'gss', 'gsa_', { remap = true })
+      vim.keymap.set('n', 'gsn', '<Cmd>lua require("mini.surround").update_n_lines()<CR>', { desc = 'Update n_lines' })
 
       -- Auto-pair brackets, parens, quotes: when you type ( it adds ), etc.
-      -- LazyVim-style: skip next char, skip inside treesitter strings.
-      require('mini.pairs').setup {
-        modes = { insert = true, command = true, terminal = false },
-        skip_next = [=[[%w%%%'%[%"%.%`%$]]=],
-        skip_ts = { 'string' },
-        skip_unbalanced = true,
-        markdown = true,
-      }
+      require('mini.pairs').setup { modes = { insert = true, command = true, terminal = false } }
 
       -- Bracketed navigation: [b/]b buffers, [q/]q quickfix, [t/]t
       -- treesitter, [u/]u undo states... (zero new dep — ships inside
@@ -101,7 +95,9 @@ return {
 
       -- ponytail: mini.visits tracks recently edited files (zero new dep).
       require('mini.visits').setup {}
-      vim.keymap.set('n', '<leader>va', function() require('mini.visits').add_path() end, { desc = '[V]isit [A]dd' })
+      vim.keymap.set('n', '<leader>va', function()
+        if vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= '' then require('mini.visits').add_path() end
+      end, { desc = '[V]isit [A]dd' })
       vim.keymap.set('n', '<leader>vv', function() require('mini.visits').select_path() end, { desc = '[V]isit [V]iew' })
 
       -- Statusline is builtin (see lua/custom/ui/spec.lua).
@@ -202,7 +198,10 @@ return {
         )
         return
       end
-      local config_dir = jdtls_pkg .. (vim.fn.isdirectory(jdtls_pkg .. '/config_mac') == 1 and '/config_mac' or '/config_linux')
+      local is_arm = vim.uv.os_uname().machine:match 'arm|aarch64' ~= nil
+      local platform = vim.fn.has 'mac' == 1 and 'mac' or 'linux'
+      local config_dir = jdtls_pkg .. '/config_' .. platform .. (is_arm and '_arm' or '')
+      if vim.fn.isdirectory(config_dir) == 0 then config_dir = jdtls_pkg .. '/config_' .. platform end
       -- Debug + test adapters: bundle jars if mason installed them (optional).
       local bundles = {}
       local jdtls_bundles_glob = mason_pkg .. '/java-test/extension/server/com.microsoft.java.test.plugin-*.jar'
