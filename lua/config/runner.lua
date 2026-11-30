@@ -19,8 +19,14 @@ local function run_file()
   end
   local cmd
   if runners[ft] then
-    -- `go run .` targets the module root package; a file arg would become argv.
-    cmd = runners[ft] .. (ft == 'go' and '' or ' ' .. vim.fn.shellescape(file))
+    if ft == 'go' then
+      -- `go run .` targets the current directory's package; a file arg would become argv.
+      -- Run from the file's directory so Go can find the module in a parent dir.
+      local dir = vim.fn.fnamemodify(file, ':h')
+      cmd = vim.fs.root(file, 'go.mod') and ('cd ' .. vim.fn.shellescape(dir) .. ' && go run .') or ('go run ' .. vim.fn.shellescape(file))
+    else
+      cmd = runners[ft] .. ' ' .. vim.fn.shellescape(file)
+    end
   elseif ft == 'cpp' then
     local out = vim.fn.tempname()
     cmd = string.format('g++ %s -o %s && %s; rm -f %s', vim.fn.shellescape(file), vim.fn.shellescape(out), vim.fn.shellescape(out), vim.fn.shellescape(out))
