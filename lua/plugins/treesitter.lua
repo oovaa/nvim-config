@@ -108,7 +108,7 @@ return {
           -- same once-per-session state as the bootstrap above, so a language
           -- whose build failed is not retried on every buffer of that type
           local marks = vim.g.treesitter_bootstrap or {}
-          if vim.fn.executable 'tree-sitter' == 1 and not marks[lang] and vim.uv.fs_stat(parser_path(lang)) == nil then
+          if #vim.api.nvim_list_uis() > 0 and vim.fn.executable 'tree-sitter' == 1 and not marks[lang] and vim.uv.fs_stat(parser_path(lang)) == nil then
             marks[lang] = true
             vim.g.treesitter_bootstrap = marks -- whole table, see the note above
             pcall(vim.cmd, 'TSInstall ' .. lang)
