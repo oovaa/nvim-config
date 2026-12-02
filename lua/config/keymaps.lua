@@ -190,10 +190,6 @@ vim.keymap.set('n', '<leader>gp', function()
   require('lazy').load { plugins = { 'gitsigns.nvim' } }
   vim.cmd 'Gitsigns preview_hunk'
 end, { desc = '[G]it [P]review hunk' })
-vim.keymap.set('n', '<leader>gd', function()
-  require('lazy').load { plugins = { 'gitsigns.nvim' } }
-  vim.cmd 'Gitsigns diffthis'
-end, { desc = '[G]it [D]iff split' })
 vim.keymap.set('n', '<leader>gt', function()
   require('lazy').load { plugins = { 'gitsigns.nvim' } }
   vim.cmd 'Gitsigns toggle_deleted'

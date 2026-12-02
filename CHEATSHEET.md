@@ -157,7 +157,7 @@ Statusline shows `SPELL` while on. Language: `en_us`.
 | :--- | :--- | :--- |
 | `<leader>fg` | Open LazyGit | built-in |
 | `[c` / `]c` | Prev / next hunk | `gitsigns` |
-| `<leader>gd` / `<leader>gp` | Diff split / preview hunk | `gitsigns` |
+| `<leader>gp` | Preview hunk | `gitsigns` |
 | `<leader>gt` | Toggle showing deleted lines | `gitsigns` |
 | `<leader>gb` | Toggle inline git blame | `blame.nvim` |
 | `<leader>ugb` | Toggle virtual-text git blame (starts off) | `git-blame.nvim` |
