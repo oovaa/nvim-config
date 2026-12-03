@@ -88,7 +88,7 @@ In nvim, `:checkhealth config` is this repo's own check (`lua/config/health.lua`
    `vim.ui.select` explicitly right after `setup()`.
 7. **0.12-only options are set unguarded** in `lua/config/options.lua`
    (`smoothscroll`, `winborder`, `inccommand = 'split'`, `pumborder`, `messagesopt`,
-   inline `diffopt`, `splitkeep`) and CI pins nvim v0.12.6.
+   inline `diffopt`, `splitkeep`) and CI pins nvim v0.12.7.
    A pre-0.11 option needs a guard. Related trap that already bit:
    `foldmethod` is window-local since 0.11, so `vim.bo[buf].foldmethod` raises and
    aborts the rest of the callback — set it per window.

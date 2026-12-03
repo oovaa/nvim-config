@@ -35,12 +35,13 @@ function M.setup()
       local function renumber_below(buf, start0, base, indent)
         if not vim.api.nvim_buf_is_valid(buf) then return end
         local lines = vim.api.nvim_buf_get_lines(buf, start0, -1, false)
-        local n, dirty = base, false
+        local n, dirty, scanned = base, false, 0
         for i, l in ipairs(lines) do
           local ind, _, d, tail = item(l)
           -- ponytail: deeper levels belong to a sublist (skip); a shallower
           -- item or non-item ends this level (stop). Length compare only.
           if not ind or #ind < #indent then break end
+          scanned = i
           if #ind == #indent then
             local want = ind .. n .. d .. tail
             if want ~= l then
@@ -50,7 +51,12 @@ function M.setup()
             n = n + 1
           end
         end
-        if dirty then vim.api.nvim_buf_set_lines(buf, start0, -1, false, lines) end
+        if dirty then
+          for j = scanned + 1, #lines do
+            lines[j] = nil
+          end
+          vim.api.nvim_buf_set_lines(buf, start0, start0 + scanned, false, lines)
+        end
       end
       vim.keymap.set('i', '<CR>', function()
         local buf = vim.api.nvim_get_current_buf()

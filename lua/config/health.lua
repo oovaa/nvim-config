@@ -72,6 +72,8 @@ local optional = {
 ---@param anchor string
 ---@return string|nil root dir holding biome.json, or nil when there is none
 function M.biome_root(anchor)
+  if type(anchor) == 'number' then anchor = vim.api.nvim_buf_get_name(anchor) end
+  if type(anchor) ~= 'string' or anchor == '' then return nil end
   local root = vim.fs.root(anchor, { 'biome.json', 'biome.jsonc' })
   return root and root ~= vim.fs.normalize(vim.env.HOME or '') and root or nil
 end
@@ -86,6 +88,7 @@ function M.js_linter(anchor) return M.biome_root(anchor) and 'biome' or 'oxlint'
 ---@return boolean
 function M.is_large(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
+  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
   if vim.b[bufnr].large_file_mode then return true end
   local name = vim.api.nvim_buf_get_name(bufnr)
   if name == '' then return false end

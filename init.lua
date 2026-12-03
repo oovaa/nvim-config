@@ -69,7 +69,7 @@
 -- BYTECODE CACHE (fastest, safest startup win)
 -- Caches compiled Lua modules so Neovim doesn't re-parse every file on boot.
 -- Requires Neovim >= 0.9. Pairs well with lazy.nvim's own module cache below.
--- NOTE: floor is 0.12 (CI pins v0.12.6) — 0.12-only options in
+-- NOTE: floor is 0.12 (CI pins v0.12.7) — 0.12-only options in
 -- lua/config/options.lua are set unguarded.
 -- ============================================================================
 vim.loader.enable()

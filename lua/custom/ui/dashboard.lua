@@ -141,7 +141,15 @@ function M.setup_starter()
         vim.ui.select(items, { prompt = 'Select session:' }, function(choice, idx) do_pick(choice, idx) end)
       end,
     },
-    { key = 'u', icon = nf(0xf021), label = 'Update Plugins', action = '<cmd>Lazy sync<CR>' },
+    {
+      key = 'u',
+      icon = nf(0xf021),
+      label = 'Update Plugins',
+      action = function()
+        if vim.fn.confirm('Update plugins with Lazy sync?', '&No\n&Yes', 1) ~= 2 then return end
+        vim.cmd 'Lazy sync'
+      end,
+    },
     { key = 'q', icon = nf(0xf011), label = 'Quit', action = '<cmd>qa<CR>' },
   }
   local config_dir = vim.fn.stdpath 'config'
@@ -209,8 +217,12 @@ function M.setup_starter()
       -- track the raw index of the first recent row so <CR> can map without
       -- recomputing from magic offsets (see U-1)
       local recent_first_raw = #raw + 1
-      for i, r in ipairs(recent) do
-        raw[#raw + 1] = string.format('  %d  %s', i, r.disp)
+      if #recent == 0 then
+        raw[#raw + 1] = '  -  No recent files'
+      else
+        for i, r in ipairs(recent) do
+          raw[#raw + 1] = string.format('  %d  %s', i, r.disp)
+        end
       end
       raw[#raw + 1] = ''
       raw[#raw + 1] = 'nvim-config · ' .. vim.version().major .. '.' .. vim.version().minor .. '.' .. vim.version().patch
@@ -260,10 +272,16 @@ function M.setup_starter()
       -- first recent is +#buttons from btn_start — the extra +1 here shifted
       -- every recent highlight one line down (measured: the first recent got
       -- nothing and the blank above the footer got Directory).
-      for i, r in ipairs(recent) do
-        local row = btn_start + #btns + i
+      if #recent == 0 then
+        local row = btn_start + #btns + 1
         pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Number', row, block_pad + 2, block_pad + 3)
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Directory', row, block_pad + 5, -1)
+        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Comment', row, block_pad + 5, -1)
+      else
+        for i, r in ipairs(recent) do
+          local row = btn_start + #btns + i
+          pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Number', row, block_pad + 2, block_pad + 3)
+          pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Directory', row, block_pad + 5, -1)
+        end
       end
       vim.bo[buf].modifiable = false
       vim.bo[buf].modified = false

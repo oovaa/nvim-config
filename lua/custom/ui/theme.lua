@@ -79,16 +79,23 @@ end
 function M.setup_mode_line_colors()
   local group = vim.api.nvim_create_augroup('ModeLineNumbers', { clear = true })
 
+  local swap
   local defaults = {}
+  local applied = nil -- effective color key currently written to the highlights
   -- tokyonight palette, cached per scheme so ModeChanged never re-runs its
   -- setup (deep-copy + ~40 blends) more than once per colorscheme.
   local pal_cache = {} -- [colors_name] = { green = hex, yellow = hex }
   local function snapshot()
+    for k in pairs(defaults) do
+      defaults[k] = nil
+    end
     for k in pairs(pal_cache) do
       pal_cache[k] = nil
     end
     defaults.LineNr = vim.api.nvim_get_hl(0, { name = 'LineNr' })
     defaults.CursorLineNr = vim.api.nvim_get_hl(0, { name = 'CursorLineNr' })
+    applied = nil
+    if swap then swap(vim.fn.mode()) end
   end
 
   -- accent from the theme's live highlights (statusline reads String for
@@ -114,12 +121,14 @@ function M.setup_mode_line_colors()
     ['\22'] = 'yellow', -- visual block (CTRL-V)
   }
 
-  local function swap(mode)
+  swap = function(mode)
     -- compound modes (ic, vs, nov, ...) keep only their first byte so the
     -- color survives insert-completion and operator-pending states; visual
     -- block mode is a single control byte (CTRL-V) and must stay intact.
     if mode and #mode > 1 and mode:byte(1) ~= 22 then mode = mode:sub(1, 1) end
     local color_name = mode_colors[mode]
+    local key = color_name or 'default'
+    if applied == key then return end
     if color_name then
       -- ponytail: guard tokyonight palette lookup — non-tokyonight themes
       -- like catppuccin-mocha have suffix 'mocha' which is not a valid
@@ -145,9 +154,11 @@ function M.setup_mode_line_colors()
       fg = fg or (color_name == 'green' and '#9ece6a' or '#e0af68')
       vim.api.nvim_set_hl(0, 'LineNr', { fg = fg })
       vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = fg, bold = true })
+      applied = key
     else
       vim.api.nvim_set_hl(0, 'LineNr', defaults.LineNr)
       vim.api.nvim_set_hl(0, 'CursorLineNr', defaults.CursorLineNr)
+      applied = key
     end
   end
 

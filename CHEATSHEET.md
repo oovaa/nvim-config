@@ -123,7 +123,7 @@ highlights `TODO`/`FIXME`/`NOTE`/`WARN`.
 | Key | Action |
 | :--- | :--- |
 | `]s` / `[s` | Next / prev misspelling |
-| `z=` | Suggestions (numbered list, multi-digit safe) |
+| `z=` | Searchable spell picker |
 | `zg` / `zw` / `zug` | Add word / mark wrong / undo |
 | `<leader>us` | Toggle spell for current window |
 

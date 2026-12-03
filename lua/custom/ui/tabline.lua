@@ -72,12 +72,42 @@ function M.setup_bufferline()
       end
       M._bufs = out
     end
+    local paths, counts = {}, {}
+    for i, buf in ipairs(M._bufs) do
+      paths[i] = vim.api.nvim_buf_get_name(buf)
+      local base = vim.fn.fnamemodify(paths[i], ':t')
+      counts[base] = (counts[base] or 0) + 1
+    end
+    -- a candidate is shared when another buffer's absolute path ends with it
+    local function ambiguous(buf, path, cand)
+      for j, other in ipairs(M._bufs) do
+        if other ~= buf and paths[j] ~= path and paths[j]:sub(-(#cand + 1)) == '/' .. cand then return true end
+      end
+      return false
+    end
     local s, idx = '', 0
-    for _, buf in ipairs(M._bufs) do
+    for i, buf in ipairs(M._bufs) do
       if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
         idx = idx + 1
-        local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ':t')
-        if name == '' then name = '[No Name]' end
+        local path = paths[i]
+        local base = vim.fn.fnamemodify(path, ':t')
+        local name
+        if path == '' then
+          name = '[No Name]'
+        elseif counts[base] == 1 then
+          name = base
+        else
+          local comps = {}
+          for comp in path:gmatch '[^/]+' do
+            comps[#comps + 1] = comp
+          end
+          local k, cand = #comps - 1, base
+          while ambiguous(buf, path, cand) and k > 0 do
+            cand = comps[k] .. '/' .. cand
+            k = k - 1
+          end
+          name = ambiguous(buf, path, cand) and path or cand
+        end
         name = esc(name)
         local is_cur = buf == vim.api.nvim_get_current_buf()
         local hl = is_cur and '%#TabLineSel#' or '%#TabLine#'

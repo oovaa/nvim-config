@@ -108,8 +108,8 @@ end, { desc = '[U]I LSP [H]ighlight toggle' })
 
 -- Spell fix instead of z='s number prompt: the built-in prompt applies a
 -- single digit immediately, so multi-digit choices (10+) were applied as
--- their first digit. This shows a numbered list and reads the choice with
--- input(), which accepts multi-digit numbers.
+-- their first digit. This uses the searchable picker, which returns the
+-- chosen index so multi-digit choices work.
 local function spell_fix()
   local word = vim.fn.expand '<cword>'
   if word == '' then
@@ -121,24 +121,12 @@ local function spell_fix()
     vim.notify('No spell suggestions for ' .. word, vim.log.levels.INFO)
     return
   end
-  -- Show a numbered list, then read the choice with input() (which accepts
-  -- multi-digit numbers) instead of z='s built-in prompt, which applies a
-  -- single digit immediately and makes 10+ unreachable.
-  local lines = { 'Change "' .. word .. '" to:' }
-  for i, s in ipairs(suggestions) do
-    lines[#lines + 1] = string.format('  %d %s', i, s)
-  end
-  vim.notify(table.concat(lines, '\n'), vim.log.levels.INFO)
-  local choice = vim.fn.input 'Spell choice (number, empty cancels): '
-  if choice == '' then return end
-  local n = tonumber(choice)
-  if not n or n < 1 or n > #suggestions then
-    vim.notify('Invalid spell choice: ' .. choice, vim.log.levels.WARN)
-    return
-  end
-  vim.cmd.normal { n .. 'z=', bang = true }
+  vim.ui.select(suggestions, { prompt = 'Change "' .. word .. '" to:' }, function(_, idx)
+    if not idx then return end
+    vim.cmd.normal { idx .. 'z=', bang = true }
+  end)
 end
-vim.keymap.set('n', 'z=', spell_fix, { desc = 'Spell suggestions (numbered list)' })
+vim.keymap.set('n', 'z=', spell_fix, { desc = 'Spell suggestions (searchable picker)' })
 
 -- Undo tree (builtin 0.12 opt plugin): visual undo history browser.
 -- packadd is required because nvim.undotree ships under pack/dist/opt.
