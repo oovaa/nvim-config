@@ -34,6 +34,18 @@ vim.keymap.set('n', ']d', function()
   vim.diagnostic.jump { count = 1, on_jump = function(_, bufnr) vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end }
 end, { desc = 'Next [D]iagnostic' })
 
+-- 0.13 changed Q to add multicursors instead of replaying the last recorded
+-- macro; restore the pre-0.13 behavior (news.txt recipe). Linewise visual
+-- replays over whole lines via :normal!; charwise visual keeps native Q.
+-- Guarded: reg_recorded() is 0.13-only and 0.12's native Q already replays.
+if vim.fn.exists '*reg_recorded' == 1 then
+  vim.keymap.set({ 'n', 'x' }, 'Q', function()
+    local reg = vim.fn.reg_recorded()
+    if vim.fn.mode() == 'V' then return reg ~= '' and ':normal! @' .. reg .. '<CR>' or 'Q' end
+    return reg ~= '' and '@' .. reg or ''
+  end, { expr = true, desc = 'Replay last recorded macro' })
+end
+
 -- ponytail: '+' needs a clipboard provider; the config leaves 'clipboard'
 -- unset over SSH (options.lua), where '+' is a dead end — fall back to the
 -- default register. (has('clipboard') is always 1 in nvim, so check the option.)
@@ -125,9 +137,21 @@ local function spell_fix()
     vim.notify('No spell suggestions for ' .. word, vim.log.levels.INFO)
     return
   end
+  -- Replace the cword span directly: `idxz=` indexes z='s internal menu, which
+  -- reorders/capitalizes at sentence start, so the applied word differed from
+  -- the picked suggestion. Direct replacement applies exactly what was picked.
+  local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+  local col = vim.fn.col '.'
+  local line = vim.api.nvim_get_current_line()
+  local s = vim.fn.match(line:sub(1, col), [[\k\+$]])
+  local e = s >= 0 and vim.fn.matchend(line, [[\k\+]], s) or -1
   vim.ui.select(suggestions, { prompt = 'Change "' .. word .. '" to:' }, function(_, idx)
     if not idx then return end
-    vim.cmd.normal { idx .. 'z=', bang = true }
+    if s >= 0 and e > s then
+      vim.api.nvim_buf_set_text(0, row, s, row, e, { suggestions[idx] })
+    else
+      vim.cmd.normal { idx .. 'z=', bang = true } -- cursor not on a keyword char: fall back to z=
+    end
   end)
 end
 vim.keymap.set('n', 'z=', spell_fix, { desc = 'Spell suggestions (searchable picker)' })
