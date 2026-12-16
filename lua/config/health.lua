@@ -72,7 +72,11 @@ local optional = {
 ---@param anchor string
 ---@return string|nil root dir holding biome.json, or nil when there is none
 function M.biome_root(anchor)
-  if type(anchor) == 'number' then anchor = vim.api.nvim_buf_get_name(anchor) end
+  if type(anchor) == 'number' then
+    local ok, name = pcall(vim.api.nvim_buf_get_name, anchor)
+    if not ok then return nil end -- stale bufnr (wiped buffer): no anchor, no root
+    anchor = name
+  end
   if type(anchor) ~= 'string' or anchor == '' then return nil end
   local root = vim.fs.root(anchor, { 'biome.json', 'biome.jsonc' })
   return root and root ~= vim.fs.normalize(vim.env.HOME or '') and root or nil
