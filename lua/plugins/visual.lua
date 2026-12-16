@@ -63,11 +63,12 @@ return {
       -- Add your own groups here for better organization
       spec = {
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
-        { '<leader>t', group = '[T]oggle & [T]erminal' },
+        { '<leader>t', group = '[T]erminal / [T]oggles / [T]est / [T]heme' },
         { '<leader>m', group = '[M]olten' },
         { '<leader>d', group = '[D]ebug' },
-        { '<leader>f', group = '[F]ormat / [F]ind' },
-        { '<leader>r', group = '[R]un' },
+        { '<leader>f', group = '[F]ile / [F]ormat' },
+        { '<leader>r', group = '[R]un / [R]efactor' },
+        { '<leader>p', group = '[P]rofiler' },
         { '<leader>g', group = '[G]it' },
         { '<leader>u', group = '[U]I' },
         { '<leader>y', group = '[Y]ank' },

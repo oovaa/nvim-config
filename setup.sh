@@ -25,13 +25,13 @@ step() { echo -e "\n${BOLD}${CYAN}==>${RESET}${BOLD} $*${RESET}"; }
 info() { echo -e "${DIM}-->${RESET} $*"; }
 ok()   { echo -e "${GREEN}  [ok]${RESET} $*"; }
 warn() { echo -e "${YELLOW}  [warn]${RESET} $*"; }
-fail() { echo -e "${RED}  [missing]${RESET} $*"; }
+fail() { echo -e "${RED}  [missing]${RESET} $*"; MISSING+=("$*"); }
 
 have() { command -v "$1" &>/dev/null; }
 MISSING=()
 
 need() { # need <binary> <label> [install-hint]
-  if have "$1"; then ok "$2 ($1 $(command -v "$1"))"; else fail "$2${3:+ — $3}"; MISSING+=("$1"); fi
+  if have "$1"; then ok "$2 ($1 $(command -v "$1"))"; else fail "$2${3:+ — $3}"; fi
 }
 
 # --- detect package manager -----------------------------------------------
@@ -104,6 +104,7 @@ nvim_version_ok() {
 }
 if have nvim && ! nvim_version_ok; then
   warn "nvim $(nvim --version | head -1) is older than 0.12 — see README install recipes"
+  if (( CHECK_ONLY )); then MISSING+=("nvim>=0.12"); fi
   if (( ! CHECK_ONLY )); then
     echo -e "${RED}Setup aborted: Neovim >= 0.12 is required (see README).${RESET}"
     exit 1
@@ -113,7 +114,7 @@ fi
 # --- 2. runtimes -----------------------------------------------------------
 step "2/7  Runtimes (bun, node, python)"
 if have bun; then ok "bun $(bun --version)"; else
-  fail "bun — markdown-preview build, JS/TS runs"
+  fail "bun — JS/TS tooling (mason bun-backed installs, runner)"
   if (( ! CHECK_ONLY )); then
     info "installing bun…"
     curl -fsSL https://bun.sh/install | bash
@@ -142,10 +143,10 @@ else
   have python3 && ok "pynvim python module"
 fi
 
-# pip + venv bootstrap (Mason's debugpy package builds a venv; without
-# python3-venv ensurepip wheels the install fails with `spawn: python3`).
+# pip bootstrap for python tooling (debugpy is NOT Mason-built — the DAP
+# adapter is installed manually, see lua/plugins/lsp.lua trap 4).
 if have python3 && ! python3 -m pip --version &>/dev/null; then
-  fail "python3 pip/venv — Mason debugpy needs it"
+  fail "python3 pip — uv/pynvim tooling (debugpy adapter is manual, not Mason)"
   if (( ! CHECK_ONLY )); then
     case "$PM" in
       apt) pm_install python3-pip python3-venv || true ;;
@@ -154,18 +155,18 @@ if have python3 && ! python3 -m pip --version &>/dev/null; then
       pacman) pm_install python-pip || true ;;
       *) warn "install pip for python3 by hand, then re-run" ;;
     esac
-    python3 -m pip --version &>/dev/null && ok "pip available" || warn "still no pip — debugpy will fail, DAP falls back to python3"
+    python3 -m pip --version &>/dev/null && ok "pip available" || warn "still no pip — uv python installs will fail (DAP uses the manually installed debugpy-adapter)"
   fi
 else
   have python3 && ok "pip python module"
 fi
 
 # --- 3. language servers outside Mason -------------------------------------
-step "3/7  Manual LSPs (pyrefly)"
+step "3/7  Manual LSPs (python LSP ladder)"
 info "vtsls is Mason-managed (vtsls in ensure_installed) — installed by Mason on first interactive launch"
-if have pyrefly; then ok "pyrefly $(pyrefly --version 2>/dev/null || true)"
+if have ty || have pyrefly || have pyright-langserver; then ok "python LSP on PATH (ty/pyrefly/pyright-langserver ladder)"
 else
-  fail "pyrefly — Python LSP (Mason does not manage it)"
+  fail "python LSP — none of ty/pyrefly/pyright-langserver (ladder, Mason does not manage)"
   if (( ! CHECK_ONLY )); then
     if [[ "$PM" == "brew" ]]; then brew install pyrefly && ok "pyrefly installed" || true
     else warn "install via Homebrew: brew install pyrefly"; fi
@@ -185,7 +186,7 @@ if have cmake; then ok "cmake $(cmake --version | awk 'NR==1{print $3}')"; else 
 # XML formatter (used by conform for .xml files)
 if have xmlformat; then ok "xmlformat (XML formatter)"
 else
-  fail "xmlformat — XML formatter for conform (xmlformatter)"
+  fail "xmlformat — XML formatter for conform (xmlformatter; manual <leader>ff only, autoformat off for xml)"
   if (( ! CHECK_ONLY )); then
     if have uv; then
       uv tool install xmlformatter && ok "xmlformat installed" || warn "xmlformatter install failed"

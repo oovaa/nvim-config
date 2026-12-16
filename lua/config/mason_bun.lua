@@ -23,6 +23,7 @@ function M.install(pkg, version, opts)
   ctx.stdio_sink:stdout(('Installing %s with bun…\n'):format(spec))
   local packages = { spec }
   vim.list_extend(packages, opts.extra_packages or {})
+  vim.list_extend(packages, opts.install_extra_args or {})
   return ctx.spawn.bun { 'add', unpack(packages) }
 end
 

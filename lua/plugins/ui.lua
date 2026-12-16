@@ -5,6 +5,7 @@
 ---@module 'lazy'
 ---@type LazySpec
 local snacks_excludes = require 'config.snacks_excludes'
+local excludes = vim.tbl_deep_extend('force', {}, snacks_excludes)
 
 return {
   -- BUILTIN UI (replaces bufferline/lualine/alpha — no plugin, zero loss)
@@ -85,15 +86,15 @@ return {
           explorer = {
             hidden = true,
             ignored = true,
-            exclude = vim.tbl_deep_extend('force', {}, snacks_excludes),
+            exclude = excludes,
           },
           files = {
             hidden = true,
             ignored = true,
-            exclude = vim.tbl_deep_extend('force', {}, snacks_excludes),
+            exclude = excludes,
           },
           grep = {
-            exclude = vim.tbl_deep_extend('force', {}, snacks_excludes),
+            exclude = excludes,
           },
         },
         -- ponytail: builtin `yank` copies the full item text
@@ -104,9 +105,7 @@ return {
         },
       },
       explorer = { enabled = true },
-      terminal = { enabled = true },
       zen = { enabled = true },
-      scope = { enabled = true },
       -- ponytail: scroll/statuscolumn/toggle are opt-in (off by default) and stay
       -- that way — vim.o.smoothscroll owns scrolling and the custom statusline owns
       -- the gutter. Don't set enabled = true here; that's what fought smoothscroll.
@@ -280,6 +279,10 @@ return {
         -- Dialect comes from ~/.config/nvim/sqruff.toml (passed via --config above).
         sql = { 'sqruff' },
       }
+      -- ponytail: skip re-linting an unchanged buffer (InsertLeave + the
+      -- autosave ~1s later otherwise spawn the linter twice for one edit).
+      -- Conform bumps changedtick on format, so post-format lint still runs.
+      local linted_tick = {}
       vim.api.nvim_create_autocmd({ 'BufWritePost', 'InsertLeave' }, {
         group = vim.api.nvim_create_augroup('lint-on-save', { clear = true }),
         callback = function(ev)
@@ -293,9 +296,17 @@ return {
             local m0 = mode:sub(1, 1)
             if m0 == 'i' or mode:sub(1, 2) == 'ni' or m0 == 's' or m0 == 'S' or m0 == 'R' or m0 == '\19' then return end
           end
+          local tick = vim.b[ev.buf].changedtick
+          if linted_tick[ev.buf] == tick then return end
+          linted_tick[ev.buf] = tick
           local ok, err = pcall(vim.api.nvim_buf_call, ev.buf, lint.try_lint)
           if not ok then vim.notify('Lint error: ' .. tostring(err), vim.log.levels.WARN) end
         end,
+      })
+      -- a reused bufnr must not skip a lint its new buffer needs
+      vim.api.nvim_create_autocmd('BufWipeout', {
+        group = vim.api.nvim_create_augroup('lint-on-save-clear', { clear = true }),
+        callback = function(ev) linted_tick[ev.buf] = nil end,
       })
     end,
   },
@@ -311,7 +322,6 @@ return {
   -- OIL.NVIM (#report): edit the filesystem like a buffer.
   {
     'stevearc/oil.nvim',
-    event = 'VeryLazy',
     dependencies = { { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font } },
     opts = { view_options = { show_hidden = true } },
     keys = { { '-', function() require('oil').open() end, desc = 'Open parent dir (oil)' } },

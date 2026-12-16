@@ -82,20 +82,6 @@ end
 ---@return 'biome'|'oxlint'
 function M.js_linter(anchor) return M.biome_root(anchor) and 'biome' or 'oxlint' end
 
---- True when the buffer is in large-file mode (or its file exceeds the
---- configured threshold). Central predicate for large-file guards.
----@param bufnr integer|nil
----@return boolean
-function M.is_large(bufnr)
-  bufnr = bufnr or vim.api.nvim_get_current_buf()
-  if not vim.api.nvim_buf_is_valid(bufnr) then return false end
-  if vim.b[bufnr].large_file_mode then return true end
-  local name = vim.api.nvim_buf_get_name(bufnr)
-  if name == '' then return false end
-  local ok, st = pcall(vim.uv.fs_stat, name)
-  return ok and type(st) == 'table' and (st.size or 0) > (tonumber(vim.g.large_file_size) or (1024 * 1024))
-end
-
 function M.check()
   vim.health.start 'nvim-config'
   -- Neovim version gate: config relies on 0.12 APIs (winborder, smoothscroll,
@@ -131,24 +117,13 @@ function M.check()
       vim.health.warn(t.bin .. ' missing — ' .. t.why, 'Install ' .. t.bin)
     end
   end
+  -- only tools missing from the optional-tools loop above (no duplicates)
   for _, bin in ipairs {
     'stylua',
     'lua-language-server',
     'oxlint',
     'prettier',
     'ruff',
-    'gopls',
-    'clangd',
-    'jdtls',
-    'codelldb',
-    'js-debug-adapter',
-    'dlv',
-    'sqls',
-    'sqruff',
-    'bash-language-server',
-    'marksman',
-    'taplo',
-    'shfmt',
   } do
     if vim.fn.executable(mason_bin .. bin) == 1 then
       vim.health.ok('mason: ' .. bin .. ' found')
@@ -156,7 +131,7 @@ function M.check()
       vim.health.warn('mason: ' .. bin .. ' missing', 'Run :Mason to install')
     end
   end
-  -- Python LSP is a ladder (AGENTS.md trap 13): ty -> pyrefly ->
+  -- Python LSP is a ladder (AGENTS.md trap 14): ty -> pyrefly ->
   -- pyright-langserver. Reuse the ladder's own predicate so this row can never
   -- drift from what lua/plugins/lsp.lua registers.
   local py_lsp = require('config.python_lsp').installed()
@@ -204,11 +179,6 @@ function M.check()
       'python import missing: debugpy — <leader>dc cannot launch',
       'uv pip install --system debugpy (needs write access to site-packages; not :Mason, see trap 4)'
     )
-  end
-  if vim.fn.executable 'ueberzugpp' == 1 then
-    vim.health.ok 'image backend: ueberzugpp found'
-  else
-    vim.health.warn('image backend: ueberzugpp missing — image.nvim falls back to kitty graphics', 'Install ueberzugpp for terminals without kitty graphics')
   end
   if (tonumber(vim.g.large_file_size) or 0) > 0 then
     vim.health.ok('large_file_size = ' .. vim.g.large_file_size)

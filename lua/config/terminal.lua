@@ -53,6 +53,10 @@ local function toggle_float(cmd)
   -- the buffer so the new command gets a fresh terminal instead of silently
   -- reopening the old one (e.g. <leader>tf then <leader>fg gave a shell).
   if is_buf_valid(float.buf) and float.cmd ~= cmd then
+    if float.job and vim.fn.jobwait({ float.job }, 0)[1] == -1 then
+      local choice = vim.fn.confirm(('Stop job in terminal (%s) and switch to %s?'):format(float.cmd, cmd), '&Keep\n&Stop', 1)
+      if choice ~= 1 then return end
+    end
     if is_win_valid(float.win) and vim.api.nvim_win_get_buf(float.win) == float.buf then pcall(vim.api.nvim_win_close, float.win, true) end
     if float.job then pcall(vim.fn.jobstop, float.job) end
     pcall(vim.api.nvim_buf_delete, float.buf, { force = true })

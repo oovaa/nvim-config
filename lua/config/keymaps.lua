@@ -6,7 +6,7 @@
 -- WHAT: Removes the highlight from the last search
 -- TO CHANGE: Set to a different key like <C-l> (Ctrl+L)
 -- EFFECT: Pressing <Esc> in normal mode clears search highlights
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlighting', silent = true })
 
 -- Delete previous word with Ctrl+Backspace
 -- WHAT: Standard editor behavior - delete the word before cursor
@@ -27,8 +27,12 @@ vim.keymap.set('x', 'vv', 'V', { desc = 'Linewise selection' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [L]ocation list' })
 
 -- Jump between errors/warnings (e.g. jsonls flags in a json file)
-vim.keymap.set('n', '[d', function() vim.diagnostic.jump { count = -1, float = true } end, { desc = 'Previous [D]iagnostic' })
-vim.keymap.set('n', ']d', function() vim.diagnostic.jump { count = 1, float = true } end, { desc = 'Next [D]iagnostic' })
+vim.keymap.set('n', '[d', function()
+  vim.diagnostic.jump { count = -1, on_jump = function(_, bufnr) vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end }
+end, { desc = 'Previous [D]iagnostic' })
+vim.keymap.set('n', ']d', function()
+  vim.diagnostic.jump { count = 1, on_jump = function(_, bufnr) vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end }
+end, { desc = 'Next [D]iagnostic' })
 
 -- ponytail: '+' needs a clipboard provider; the config leaves 'clipboard'
 -- unset over SSH (options.lua), where '+' is a dead end — fall back to the

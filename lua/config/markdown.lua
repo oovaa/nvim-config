@@ -88,7 +88,7 @@ function M.setup()
           return '<CR>' .. (num + 1) .. delim .. ' '
         end
         return '<CR>'
-      end, { buffer = args.buf, expr = true, desc = 'Empty list item exits list' })
+      end, { buf = args.buf, expr = true, desc = 'Empty list item exits list' })
       vim.keymap.set('n', 'o', function()
         local _, num, delim = item(vim.api.nvim_get_current_line())
         if not num then return 'o' end
@@ -97,7 +97,7 @@ function M.setup()
         local indent = vim.api.nvim_get_current_line():match '^(%s*)'
         vim.schedule(function() renumber_below(buf, row1 + 1, num + 2, indent) end)
         return 'o' .. (num + 1) .. delim .. ' '
-      end, { buffer = args.buf, expr = true, desc = 'Open numbered item below (followers bumped)' })
+      end, { buf = args.buf, expr = true, desc = 'Open numbered item below (followers bumped)' })
       vim.keymap.set('n', 'O', function()
         local _, num, delim = item(vim.api.nvim_get_current_line())
         if not num then return 'O' end
@@ -106,7 +106,7 @@ function M.setup()
         local indent = vim.api.nvim_get_current_line():match '^(%s*)'
         vim.schedule(function() renumber_below(buf, row1, num + 1, indent) end)
         return 'O' .. num .. delim .. ' '
-      end, { buffer = args.buf, expr = true, desc = 'Open numbered item above (followers bumped)' })
+      end, { buf = args.buf, expr = true, desc = 'Open numbered item above (followers bumped)' })
     end,
   })
 end

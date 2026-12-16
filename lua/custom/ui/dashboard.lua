@@ -249,12 +249,13 @@ function M.setup_starter()
       end
 
       vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+      local ns = vim.api.nvim_create_namespace 'builtin-dashboard'
       -- highlight like alpha: header Include, footer subtle (account for pad_top)
       local hdr_start = pad_top + 3
       for i = hdr_start, hdr_start + 5 do
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Include', i - 1, block_pad, -1)
+        pcall(vim.hl.range, buf, ns, 'Include', { i - 1, block_pad }, { i - 1, -1 })
       end
-      pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Comment', #lines - 1, block_pad, -1)
+      pcall(vim.hl.range, buf, ns, 'Comment', { #lines - 1, block_pad }, { #lines - 1, -1 })
       -- button rows: key char Special, icon Title, label Function
       local btn_start = pad_top + 1 + 1 + #header + 1 -- pad_top + 2 blanks + header lines + 1 blank
       for i, b in ipairs(btns) do
@@ -263,9 +264,9 @@ function M.setup_starter()
         -- #icon, not strdisplaywidth(icon) — a nerd glyph is 3 utf-8 bytes but 1
         -- display cell, which put the label highlight 2 columns to its left.
         local icon_end = block_pad + 5 + #b.icon
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Special', row, block_pad + 2, block_pad + 3)
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Title', row, block_pad + 5, icon_end)
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Function', row, icon_end + 2, -1)
+        pcall(vim.hl.range, buf, ns, 'Special', { row, block_pad + 2 }, { row, block_pad + 3 })
+        pcall(vim.hl.range, buf, ns, 'Title', { row, block_pad + 5 }, { row, icon_end })
+        pcall(vim.hl.range, buf, ns, 'Function', { row, icon_end + 2 }, { row, -1 })
       end
       -- recent file rows: Number on the index, Directory on the rest.
       -- The blank separator after the buttons is raw index 9+#buttons, so the
@@ -274,27 +275,34 @@ function M.setup_starter()
       -- nothing and the blank above the footer got Directory).
       if #recent == 0 then
         local row = btn_start + #btns + 1
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Number', row, block_pad + 2, block_pad + 3)
-        pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Comment', row, block_pad + 5, -1)
+        pcall(vim.hl.range, buf, ns, 'Number', { row, block_pad + 2 }, { row, block_pad + 3 })
+        pcall(vim.hl.range, buf, ns, 'Comment', { row, block_pad + 5 }, { row, -1 })
       else
         for i, r in ipairs(recent) do
           local row = btn_start + #btns + i
-          pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Number', row, block_pad + 2, block_pad + 3)
-          pcall(vim.api.nvim_buf_add_highlight, buf, -1, 'Directory', row, block_pad + 5, -1)
+          pcall(vim.hl.range, buf, ns, 'Number', { row, block_pad + 2 }, { row, block_pad + 3 })
+          pcall(vim.hl.range, buf, ns, 'Directory', { row, block_pad + 5 }, { row, -1 })
         end
       end
       vim.bo[buf].modifiable = false
       vim.bo[buf].modified = false
       vim.bo[buf].filetype = 'dashboard'
+      vim.bo[buf].buflisted = false
+      vim.bo[buf].bufhidden = 'wipe'
       vim.wo.wrap = false
       vim.wo.cursorline = false
 
       for _, b in ipairs(btns) do
-        vim.keymap.set('n', b.key, b.action, { buffer = buf, silent = true, desc = b.label })
+        vim.keymap.set('n', b.key, b.action, { buf = buf, silent = true, desc = b.label })
       end
       for i, r in ipairs(recent) do
         local path = r.path
-        vim.keymap.set('n', tostring(i), function() vim.cmd('edit ' .. vim.fn.fnameescape(path)) end, { buffer = buf, silent = true })
+        vim.keymap.set(
+          'n',
+          tostring(i),
+          function() vim.cmd('edit ' .. vim.fn.fnameescape(path)) end,
+          { buf = buf, silent = true, desc = 'Open recent file ' .. i }
+        )
       end
       -- also allow <CR> on recent line to open
       vim.keymap.set('n', '<CR>', function()
@@ -302,7 +310,7 @@ function M.setup_starter()
         local first_recent = recent_start_row
         local idx = row - first_recent + 1
         if idx >= 1 and idx <= #recent then vim.cmd('edit ' .. vim.fn.fnameescape(recent[idx].path)) end
-      end, { buffer = buf })
+      end, { buf = buf, desc = 'Open recent file on cursor line' })
     end,
   })
 end

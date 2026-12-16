@@ -3,6 +3,7 @@ local M = {}
 local statusline = require 'custom.ui.statusline'
 -- Cache the buflisted buffer list; invalidated on buffer add/remove.
 M._bufs = nil
+M._names = nil
 
 -- builtin tabline (replaces bufferline.nvim) — buffers as tabs, diagnostics + modified dot
 function M.setup_bufferline()
@@ -72,23 +73,22 @@ function M.setup_bufferline()
       end
       M._bufs = out
     end
-    local paths, counts = {}, {}
-    for i, buf in ipairs(M._bufs) do
-      paths[i] = vim.api.nvim_buf_get_name(buf)
-      local base = vim.fn.fnamemodify(paths[i], ':t')
-      counts[base] = (counts[base] or 0) + 1
-    end
-    -- a candidate is shared when another buffer's absolute path ends with it
-    local function ambiguous(buf, path, cand)
-      for j, other in ipairs(M._bufs) do
-        if other ~= buf and paths[j] ~= path and paths[j]:sub(-(#cand + 1)) == '/' .. cand then return true end
+    if M._names == nil then
+      local paths, counts = {}, {}
+      for i, buf in ipairs(M._bufs) do
+        paths[i] = vim.api.nvim_buf_get_name(buf)
+        local base = vim.fn.fnamemodify(paths[i], ':t')
+        counts[base] = (counts[base] or 0) + 1
       end
-      return false
-    end
-    local s, idx = '', 0
-    for i, buf in ipairs(M._bufs) do
-      if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
-        idx = idx + 1
+      -- a candidate is shared when another buffer's absolute path ends with it
+      local function ambiguous(buf, path, cand)
+        for j, other in ipairs(M._bufs) do
+          if other ~= buf and paths[j] ~= path and paths[j]:sub(-(#cand + 1)) == '/' .. cand then return true end
+        end
+        return false
+      end
+      M._names = {}
+      for i, buf in ipairs(M._bufs) do
         local path = paths[i]
         local base = vim.fn.fnamemodify(path, ':t')
         local name
@@ -108,7 +108,14 @@ function M.setup_bufferline()
           end
           name = ambiguous(buf, path, cand) and path or cand
         end
-        name = esc(name)
+        M._names[buf] = name
+      end
+    end
+    local s, idx = '', 0
+    for i, buf in ipairs(M._bufs) do
+      if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+        idx = idx + 1
+        local name = esc(M._names[buf] or '[No Name]')
         local is_cur = buf == vim.api.nvim_get_current_buf()
         local hl = is_cur and '%#TabLineSel#' or '%#TabLine#'
         local cnt = statusline._diag_counts[buf] or statusline._count_diags(buf)
@@ -129,6 +136,7 @@ function M.setup_bufferline()
     callback = function(ev)
       if ev.event == 'OptionSet' and ev.match ~= 'buflisted' then return end
       M._bufs = nil
+      M._names = nil
     end,
   })
   vim.o.showtabline = 2

@@ -16,7 +16,8 @@ return {
     'mason-org/mason.nvim',
     -- Load on FileType (not at startup) to keep the LSP stack out of
     -- the startup path; FileType autocmds below enable servers on demand.
-    event = { 'FileType', 'VimEnter' },
+    event = 'FileType',
+    cmd = { 'Mason', 'MasonInstall', 'MasonUninstall', 'MasonUpdate', 'MasonLog' },
     ---@module 'mason.settings'
     ---@type MasonSettings
     ---@diagnostic disable-next-line: missing-fields
@@ -73,7 +74,7 @@ return {
           -- for LSP related items. It sets the mode, buffer and description for us each time.
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+            vim.keymap.set(mode, keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
           end
 
           -- Rename the variable under your cursor (live preview via inc-rename when available).
@@ -90,7 +91,7 @@ return {
           -- Hover: show function signature, args, return type, docs
           map('K', vim.lsp.buf.hover, '[H]over')
           -- Signature help fallback (blink signature is primary).
-          vim.keymap.set({ 'n', 'i' }, '<C-s>', vim.lsp.buf.signature_help, { buffer = event.buf, desc = 'LSP: Signature help' })
+          vim.keymap.set({ 'n', 'i' }, '<C-s>', vim.lsp.buf.signature_help, { buf = event.buf, desc = 'LSP: Signature help' })
 
           -- Execute a code action, usually your cursor needs to be on top of an error
           -- or a suggestion from your LSP for this to activate.
@@ -112,11 +113,11 @@ return {
           if client and client:supports_method('textDocument/documentHighlight', event.buf) then
             -- Clear any stale highlight autocmds for this buffer before re-adding,
             -- so a re-attach (no intervening detach) cannot stack duplicates.
-            vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event.buf }
+            vim.api.nvim_clear_autocmds { group = highlight_augroup, buf = event.buf }
             -- Opt-in at rest (vim.g.lsp_document_highlight, default off) to avoid
             -- a documentHighlight request to the server on every CursorHold.
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = function()
                 if not vim.g.lsp_document_highlight then return end
@@ -125,7 +126,7 @@ return {
             })
 
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
@@ -172,12 +173,12 @@ return {
               fn(require('snacks').picker)
             end
           end
-          vim.keymap.set('n', 'grr', spick(function(p) p.lsp_references() end), { buffer = event.buf, desc = '[G]oto [R]eferences' })
-          vim.keymap.set('n', 'gri', spick(function(p) p.lsp_implementations() end), { buffer = event.buf, desc = '[G]oto [I]mplementation' })
-          vim.keymap.set('n', 'grd', spick(function(p) p.lsp_definitions() end), { buffer = event.buf, desc = '[G]oto [D]efinition' })
-          vim.keymap.set('n', 'gO', spick(function(p) p.lsp_symbols() end), { buffer = event.buf, desc = 'Open Document Symbols' })
-          vim.keymap.set('n', 'gW', spick(function(p) p.lsp_workspace_symbols() end), { buffer = event.buf, desc = 'Open Workspace Symbols' })
-          vim.keymap.set('n', 'grt', spick(function(p) p.lsp_type_definitions() end), { buffer = event.buf, desc = '[G]oto [T]ype Definition' })
+          vim.keymap.set('n', 'grr', spick(function(p) p.lsp_references() end), { buf = event.buf, desc = '[G]oto [R]eferences' })
+          vim.keymap.set('n', 'gri', spick(function(p) p.lsp_implementations() end), { buf = event.buf, desc = '[G]oto [I]mplementation' })
+          vim.keymap.set('n', 'grd', spick(function(p) p.lsp_definitions() end), { buf = event.buf, desc = '[G]oto [D]efinition' })
+          vim.keymap.set('n', 'gO', spick(function(p) p.lsp_symbols() end), { buf = event.buf, desc = 'Open Document Symbols' })
+          vim.keymap.set('n', 'gW', spick(function(p) p.lsp_workspace_symbols() end), { buf = event.buf, desc = 'Open Workspace Symbols' })
+          vim.keymap.set('n', 'grt', spick(function(p) p.lsp_type_definitions() end), { buf = event.buf, desc = '[G]oto [T]ype Definition' })
         end,
       })
 
@@ -188,7 +189,7 @@ return {
             if attached.id ~= event.data.client_id and attached:supports_method('textDocument/documentHighlight', event.buf) then return end
           end
           vim.api.nvim_buf_call(event.buf, vim.lsp.buf.clear_references)
-          vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event.buf }
+          vim.api.nvim_clear_autocmds { group = highlight_augroup, buf = event.buf }
         end,
       })
 
@@ -213,7 +214,7 @@ return {
       for name in pairs(servers) do
         if name ~= 'pyrefly' and name ~= 'nginx_language_server' then
           if (name == 'gopls' or name == 'sqls') and not go_available then
-            -- skip: needs `go` on PATH (see AGENTS.md trap 14)
+            -- skip: needs `go` on PATH (see AGENTS.md trap 13)
           else
             table.insert(ensure_installed, lsp_to_mason[name] or name)
           end
@@ -423,7 +424,6 @@ return {
   {
     'smjonas/inc-rename.nvim',
     cmd = 'IncRename',
-    event = 'LspAttach',
     opts = {},
   },
 }

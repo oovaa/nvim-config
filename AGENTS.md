@@ -28,7 +28,9 @@ In nvim, `:checkhealth config` is this repo's own check (`lua/config/health.lua`
 - `lua/config/` — core config. `options` `keymaps` `autocmds` (pre-lazy, hand-required
   from `init.lua`); `sessions` `terminal` `runner` (post-lazy, from `init.lua`);
   `health` (required by the formatting/ui plugin specs, not by `init.lua`);
-  `notify`, `diag_float`, `markdown`, `lsp_servers` (loaded by their plugin specs);
+  `notify` (loaded by init.lua), `diag_float` + `markdown` (required by
+  `autocmds.lua`), `mason_bun` + `lsp_servers` (loaded by the lsp spec),
+  `snacks_excludes` (loaded by `lua/plugins/ui.lua`);
   `python_lsp` (required lazily by the lsp spec, not by `init.lua`).
 - `lua/plugins/*.lua` — lazy specs, one file per section, auto-imported via
   `{ import = 'plugins' }`. No index file; adding a file is enough.

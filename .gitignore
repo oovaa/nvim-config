@@ -14,3 +14,6 @@ tests/stress-report.md
 
 # neovim-tips personal tips (runtime user data, created at repo root)
 neovim_tips/
+
+# subagent workdir scratch (generated artifacts, never tracked)
+.superpowers/

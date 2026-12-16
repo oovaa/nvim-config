@@ -13,7 +13,7 @@ return {
   -- LOADING: VeryLazy = loads after UI is ready
   {
     'folke/flash.nvim',
-    event = 'VeryLazy',
+
     opts = {},
     keys = {
       { 's', mode = { 'n', 'x', 'o' }, function() require('flash').jump() end, desc = 'Flash Jump' },

@@ -119,7 +119,6 @@ return {
   -- NVIM-DAP-GO (Go): delve adapter for Go debugging. Mason installs delve.
   {
     'leoluz/nvim-dap-go',
-    ft = { 'go' },
     dependencies = { 'mfussenegger/nvim-dap' },
     keys = {
       {

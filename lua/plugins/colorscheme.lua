@@ -27,9 +27,9 @@ return {
         on_highlights = function(hl, c)
           hl.WinSeparator = { fg = c.blue, bg = 'NONE' }
           hl.CursorLineNr = { fg = c.orange, bold = true }
-          hl.CursorLine = { bg = '#1a1b2a' } -- subtle pop on the cursor line
+          hl.CursorLine = { bg = c.bg_highlight } -- subtle pop on the cursor line
           hl.FloatBorder = { fg = c.blue, bg = 'NONE' }
-          hl.NormalFloat = { bg = '#16161e' } -- slightly lifted panel
+          hl.NormalFloat = { bg = c.bg_dark } -- slightly lifted panel
         end,
       }
       -- ponytail: restore saved scheme (theme.txt) instead of forcing
@@ -37,10 +37,17 @@ return {
       -- before lazy puts theme plugins on rtp, so it always fails for
       -- third-party themes; this runs after, when :colorscheme can
       -- lazy-load the saved theme's plugin. Falls back on bad names.
-      local saved = nil
-      pcall(function() saved = require('custom.ui.theme').get_saved() end)
+      local saved, theme_mod = nil, nil
+      pcall(function()
+        theme_mod = require 'custom.ui.theme'
+        saved = theme_mod.get_saved()
+      end)
+      -- suppress save across restore+fallback: a failed saved name must not
+      -- let the fallback ColorScheme overwrite the preference.
+      if theme_mod then theme_mod._no_save = true end
       if type(saved) == 'string' then saved = saved:match '^%s*(.-)%s*$' end
       if not saved or saved == '' or not pcall(vim.cmd.colorscheme, saved) then vim.cmd.colorscheme 'tokyonight-night' end
+      if theme_mod then theme_mod._no_save = nil end
     end,
   },
 }

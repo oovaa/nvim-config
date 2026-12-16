@@ -1,3 +1,5 @@
+> Historical snapshot — superseded by CI/README; figures (nvim 0.12.x) predate the 0.13 pin.
+
 # Runtime performance audit (multi-language monorepo)
 
 Measured with headless harnesses against `~/GuardtowerIQ-version-2` (agent / frontend / backend node_modules, marketing Tailwind package, Python + JSON + YAML files). Focus: **editing/runtime**, not boot.

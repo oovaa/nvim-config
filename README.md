@@ -15,8 +15,8 @@ A starting point for Neovim that is:
 
 ## Features
 
-* **LSP**: gopls, clangd, dockerls + docker-compose LS, jsonls, yamlls, html, cssls, emmet, nginx_language_server (optional), sqls, lua_ls, a Python server picked from `ty` / `pyrefly` / `pyright-langserver`, vtsls (TS/JS), rust-analyzer via rustaceanvim, jdtls via nvim-jdtls — completions via [blink.cmp](https://github.com/Saghen/blink.cmp) (sources: LSP, path, snippets, buffer)
-* **Formatting**: [conform.nvim](https://github.com/stevearc/conform.nvim) on save (biome + prettier chain for JS/TS/JSON, stylua, ruff, goimports+gofumpt, rustfmt, google-java-format, clang-format, sqruff for SQL with `sqruff.toml` postgres dialect; nginxfmt optional) — large files skipped; SQL lint uses the same config (layout noise suppressed, duplicate-alias as WARN)
+* **LSP**: gopls, clangd, dockerls + docker-compose LS, jsonls, yamlls, html, cssls, emmet, nginx_language_server (optional), sqls, lua_ls, bashls, marksman, taplo, tailwindcss-language-server, a Python server picked from `ty` / `pyrefly` / `pyright-langserver`, vtsls (TS/JS), rust-analyzer via rustaceanvim, jdtls via nvim-jdtls — completions via [blink.cmp](https://github.com/Saghen/blink.cmp) (sources: LSP, path, snippets, buffer)
+* **Formatting**: [conform.nvim](https://github.com/stevearc/conform.nvim) on save (biome + prettier chain for JS/TS/JSON, stylua, ruff, goimports+gofumpt, rustfmt, google-java-format, clang-format, sqruff for SQL with `sqruff.toml` postgres dialect; nginxfmt optional; shfmt for shell) — large files skipped; SQL lint uses the same config (layout noise suppressed, duplicate-alias as WARN)
 * **Fuzzy finding**: snacks picker — files, grep, symbols (`<leader>ls` document / `<leader>lS` workspace), projects, and `vim.ui.select` (code actions, quickfix, mason)
 * **Explorer**: snacks explorer on `<leader>e`
 * **UI**: tokyonight theme by default, any `<leader>ty` pick persisted across restarts, builtin statusline/tabline/dashboard, mode-colored line numbers, hybrid relative line numbers
@@ -53,8 +53,8 @@ Make sure the following are installed and available on your `PATH` before
 running Neovim for the first time.
 
 **Required (checked by `:checkhealth`):**
-- [Neovim](https://github.com/neovim/neovim/releases) **>= 0.12** (health check
-  enforces >= 0.11, but this config relies on 0.12 APIs)
+- [Neovim](https://github.com/neovim/neovim/releases) **>= 0.12** (enforced by
+  the health check; this config relies on 0.12 APIs)
 - `git`, `make`, `unzip`, `curl` — basic build/utils used by plugins
 - A C compiler (`gcc`/`clang`) — needed to build tree-sitter parsers and other plugin native code
 - [ripgrep](https://github.com/BurntSushi/ripgrep#installation) (`rg`) — fuzzy
@@ -134,11 +134,11 @@ running Neovim for the first time.
   treated as success so it never raises a false format error.
 
 **Installed manually (NOT managed by Mason):**
-- [`@biomejs/biome`](https://biomejs.dev) — JS/TS/JSON formatter (leads the
+- [`@biomejs/biome`](https://biomejs.dev) — Mason-managed via `ensure_installed` (a global install below is optional) — JS/TS/JSON formatter (leads the
   conform chain inside a repo that has its own `biome.json`; prettier covers
   everything else) and linter in biome-configured projects:
   ```sh
-  bun add -g @biomejs/biome   # or npm i -g @biomejs/biome
+  bun add -g @biomejs/biome   # optional global; Mason install is the primary path
   ```
 - A Python LSP — the config takes the first of `ty`, `pyrefly`,
   `pyright-langserver` it finds on `PATH` at load time; run `:NvimCheckPythonLsp`
@@ -273,16 +273,10 @@ examples of adding popularly requested plugins.
     distribution that you would like to try out.
 * What if I want to "uninstall" this configuration:
   * See [lazy.nvim uninstall](https://lazy.folke.io/usage#-uninstalling) information
-* Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
-  * The main purpose of kickstart is to serve as a teaching tool and a reference
-    configuration that someone can easily use to `git clone` as a basis for their own.
-    As you progress in learning Neovim and Lua, you might consider splitting `init.lua`
-    into smaller parts. A fork of kickstart that does this while maintaining the
-    same functionality is available here:
-    * [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
-  * Discussions on this topic can be found here:
-    * [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
-    * [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
+* Why isn't this a single-file kickstart `init.lua`?
+  * This fork is modular from the start: `init.lua` is a thin bootstrap and
+    everything else lives in `lua/plugins/` (lazy specs), `lua/config/` (core),
+    and `lua/custom/` (builtin UI + personal specs). See the layout above.
 
 ### Install Recipes
 

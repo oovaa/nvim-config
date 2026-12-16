@@ -15,7 +15,6 @@ return {
     'folke/todo-comments.nvim',
     event = 'VeryLazy',
     keys = { { '<leader>st', function() require('snacks').picker.todo_comments() end, desc = '[S]earch [T]odo comments' } },
-    dependencies = { 'nvim-lua/plenary.nvim' },
     ---@module 'todo-comments'
     ---@type TodoOptions
     ---@diagnostic disable-next-line: missing-fields
@@ -66,7 +65,7 @@ return {
         },
       }
       -- gss<surrounding> to surround current line (e.g. gss" -> "line")
-      vim.keymap.set('n', 'gss', 'gsa_', { remap = true })
+      vim.keymap.set('n', 'gss', 'gsa_', { remap = true, desc = 'Surround line' })
       vim.keymap.set('n', 'gsn', '<Cmd>lua require("mini.surround").update_n_lines()<CR>', { desc = 'Update n_lines' })
 
       -- Auto-pair brackets, parens, quotes: when you type ( it adds ), etc.
@@ -281,7 +280,6 @@ return {
   -- LOADING: ft = only loads for JavaScript/TypeScript files
   {
     'yioneko/nvim-vtsls',
-    dependencies = { 'nvim-lua/plenary.nvim' },
     ft = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'vue' },
     config = function()
       -- Registers VtsExec/VtsRename + the move-to-file handler via the
@@ -368,7 +366,6 @@ return {
   {
     'Wansmer/treesj',
     keys = { { '<leader>j', '<cmd>TSJToggle<cr>', desc = 'Split/Join (treesj)' } },
-    dependencies = { 'nvim-treesitter/nvim-treesitter' },
     opts = { use_default_keymaps = false },
   },
 }

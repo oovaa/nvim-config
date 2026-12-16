@@ -45,7 +45,7 @@ return {
   -- Refactoring (uses LSP code actions + treesitter; async.nvim provides the async module)
   {
     'ThePrimeagen/refactoring.nvim',
-    dependencies = { 'lewis6991/async.nvim', 'nvim-treesitter/nvim-treesitter' },
+    dependencies = { 'lewis6991/async.nvim' },
     keys = { { '<leader>rr', function() require('refactoring').select_refactor() end, mode = { 'n', 'v' }, desc = 'Refactor' } },
     opts = {},
   },
@@ -85,7 +85,6 @@ return {
     'rest-nvim/rest.nvim',
     ft = 'http',
     dependencies = { 'nvim-lua/plenary.nvim' },
-    config = function() require('rest-nvim').setup { result = { split = { horizontal = false } } } end,
   },
 
   -- Outline sidebar (aerial.nvim)
@@ -102,7 +101,7 @@ return {
   {
     'kevinhwang91/nvim-bqf',
     ft = 'qf',
-    opts = { preview = { win_height = 15, win_vheight = 15, delay_syntax = 50, border_chars = { '│', '│', '─', '─', '╭', '╮', '╰', '╯' } } },
+    opts = { preview = { win_height = 15, win_vheight = 15, delay_syntax = 50, border = 'rounded' } },
   },
 
   -- Project-wide search/replace UI (grug-far.nvim — faster than spectre)
@@ -116,7 +115,7 @@ return {
   {
     'HakonHarnes/img-clip.nvim',
     ft = 'markdown',
-    keys = { { '<leader>p', '<cmd>PasteImage<cr>', desc = 'Paste image from clipboard', ft = 'markdown' } },
+    keys = { { '<leader>ip', '<cmd>PasteImage<cr>', desc = 'Paste [I]mage from clipboard', ft = 'markdown' } },
     opts = {
       default = {
         dir_path = 'assets',
@@ -162,12 +161,10 @@ return {
   {
     'Bekaboo/dropbar.nvim',
     version = '*',
-    -- Must be non-lazy despite init.lua's global `defaults = { lazy = true }`:
-    -- dropbar builds _G.dropbar + winbars via its OWN startup FileType
-    -- autocmd, which never registers if lazy.nvim skips the plugin file.
-    -- Being keys-lazy also breaks it: the autocmd won't fire for an
-    -- already-open buffer, so pick() errors on a nil _G.dropbar.
-    lazy = false,
+    -- dropbar builds _G.dropbar + winbars via its OWN FileType autocmd;
+    -- BufReadPre loads it before FileType fires even for the startup file
+    -- (same trick as guess-indent). Keys-only lazy would miss that.
+    event = { 'BufReadPre', 'BufNewFile' },
     config = function()
       vim.keymap.set('n', '<leader>;', function() require('dropbar.api').pick() end, { desc = 'Pick symbols in winbar' })
       vim.keymap.set('n', '[;', function() require('dropbar.api').goto_context_start() end, { desc = 'Go to start of current context' })

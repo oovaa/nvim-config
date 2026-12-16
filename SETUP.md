@@ -10,6 +10,9 @@ git clone https://github.com/oovaa/nvim-config.git "${XDG_CONFIG_HOME:-$HOME/.co
 nvim  # lazy.nvim installs all plugins on first launch
 ```
 
+On a fresh machine, `./setup.sh --check` reports missing tools and
+`./setup.sh` installs what's missing (may prompt for sudo).
+
 Then inside Neovim:
 
 ```
@@ -31,8 +34,8 @@ Checked by `:checkhealth config`. Install what's missing:
 | `python3` + `pynvim` | molten, neotest-python | `pip install pynvim jupyter ipykernel` |
 | `make`, C compiler | tree-sitter grammar builds (the CLI compiles) | OS package manager |
 | `tree-sitter` | builds every nvim-treesitter parser (see below) | `brew install tree-sitter` |
-| `biome` | JS/TS format + lint (not via Mason) | `bun add -g @biomejs/biome` |
-| `xmlformat` | XML formatter (`xmlformatter` pkg, conform) | `uv tool install xmlformatter` |
+| `biome` | JS/TS format + lint (Mason-managed; bun global optional) | `:Mason` (or `bun add -g @biomejs/biome`) |
+| `xmlformat` | XML formatter (`xmlformatter` pkg, conform; manual `<leader>ff` only — xml autoformat off) | `uv tool install xmlformatter` |
 | `ty` / `pyrefly` / `pyright-langserver` | Python LSP, first on `PATH` wins (not via Mason) | `brew install pyrefly` |
 
 Nerd Font required (`vim.g.have_nerd_font = true`); kitty terminal for image rendering.
@@ -78,8 +81,8 @@ Leader is `<Space>`. Essentials:
 
 - **Plugins**: edit specs (`lua/plugins/` by section, `lua/custom/plugins/` for personal), then `:Lazy sync`. Check load cost with `:Lazy profile`.
 - **Themes**: `<leader>ty` to pick (snacks colorscheme picker with live preview); choice persists in `stdpath('data')/theme.txt`. To add one, add its plugin spec in `lua/custom/plugins/themes.lua`, then `:Lazy sync`.
-- **LSPs**: Mason auto-installs most servers on demand (`:Mason`), including `vtsls` for TS/JS. Exceptions installed manually: the Python ladder (`ty`/`pyrefly`/`pyright-langserver`, see table above).
-- **Formatters**: conform.nvim per filetype in `lua/plugins/formatting.lua`; biome leads the JS/TS/JSON chain only in a repo with its own `biome.json`, prettier covers the rest; XML uses `xmlformatter` (`uv tool install xmlformatter`, binary in `~/.local/bin`). Auto-format skips files >1MB (`large_file_size` in `lua/config/options.lua`), manual `<leader>ff` always works.
+- **LSPs**: Mason auto-installs most servers on demand (`:Mason`), including `vtsls` for TS/JS. Exceptions installed manually: the Python ladder (`ty`/`pyrefly`/`pyright-langserver`, see table above), the nginx LSP, `jdtls` (Mason downloads often 403 — install via your JDK vendor), and `rust-analyzer` (via rustup, not Mason).
+- **Formatters**: conform.nvim per filetype in `lua/plugins/formatting.lua`; biome leads the JS/TS/JSON chain only in a repo with its own `biome.json`, prettier covers the rest; XML: `xmlformatter` is manual `<leader>ff` only (xml autoformat off; binary in `~/.local/bin`). Auto-format skips files >1MB (`large_file_size` in `lua/config/options.lua`), manual `<leader>ff` always works.
 - **Tests**: plenary.busted suites in `tests/` — `nvim --headless -c 'lua require("plenary.busted").run("tests/test_qol.lua")' -c 'qa!'`
 
 ## Troubleshooting

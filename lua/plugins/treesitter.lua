@@ -16,7 +16,9 @@ return {
     branch = 'main',
     event = { 'BufReadPost', 'BufNewFile' },
     config = function()
-      -- main branch setup only takes install_dir; highlighting comes from vim.treesitter.start below;\n      -- indent comes from runtime ftplugins (vim.treesitter has no indent API).
+      -- main branch setup only takes install_dir; highlighting comes from
+      -- vim.treesitter.start below; indent comes from runtime ftplugins
+      -- (vim.treesitter has no indent API).
       require('nvim-treesitter').setup {}
 
       local function parser_path(lang) return vim.fs.joinpath(vim.fn.stdpath 'data', 'site', 'parser', lang .. '.so') end
@@ -114,18 +116,23 @@ return {
             pcall(vim.cmd, 'TSInstall ' .. lang)
           end
         end
-        local ok_ts = pcall(vim.treesitter.start, bufnr)
-        -- ponytail: treesitter-backed folding only where a parser actually
-        -- attached; manual folding stays the fallback (and large-file mode).
-        if ok_ts then
-          for _, win in ipairs(vim.api.nvim_list_wins()) do
-            if vim.api.nvim_win_get_buf(win) == bufnr then
-              vim.wo[win].foldmethod = 'expr'
-              vim.wo[win].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-              vim.wo[win].foldlevel = 99
+        -- ponytail: schedule the start so a slow parser build doesn't block
+        -- first paint of the startup file (measured 380-610ms on TS files).
+        vim.schedule(function()
+          if not vim.api.nvim_buf_is_valid(bufnr) then return end
+          local ok_ts = pcall(vim.treesitter.start, bufnr)
+          -- ponytail: treesitter-backed folding only where a parser actually
+          -- attached; manual folding stays the fallback (and large-file mode).
+          if ok_ts then
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              if vim.api.nvim_win_get_buf(win) == bufnr then
+                vim.wo[win].foldmethod = 'expr'
+                vim.wo[win].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+                vim.wo[win].foldlevel = 99
+              end
             end
           end
-        end
+        end)
       end
 
       vim.api.nvim_create_autocmd('FileType', {

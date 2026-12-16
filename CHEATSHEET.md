@@ -17,7 +17,7 @@ VS Code-like experience. **Leader key:** `<Space>`.
 | Treesitter | Syntax highlighting |
 
 - Autoformat on save (ruff). Works with virtualenvs automatically.
-- LSP servers installed via Mason except the Python LSP (checked, not installed).
+- LSP servers installed via Mason except the Python ladder, the nginx LSP, `jdtls` (manual), and `rust-analyzer` (rustup).
 
 ## 🚀 Session Management
 
@@ -34,11 +34,14 @@ VS Code-like experience. **Leader key:** `<Space>`.
 | `<leader>fE` | File explorer (reveal current file) | `snacks.nvim` |
 | `t` (explorer) / `<C-t>` (picker) | Open file in new tab | `snacks.nvim` |
 | `<leader>ty` | Switch theme (persisted) | `snacks.nvim` |
+| `<leader>pp` | Toggle profiler | `snacks.nvim` |
+| `<leader>ph` | Toggle profiler highlights | `snacks.nvim` |
+| `<leader>ps` | Profiler scratch buffer | `snacks.nvim` |
 | `<leader>tb` | Toggle dark/light background | built-in |
 | `<leader>tt` / `<leader>tf` / `<leader>tm` | Toggle terminal (bottom / float / tmux) | built-in |
 | `<leader>tn` / `<leader>t1` / `<leader>t2` / `<leader>t3` | New terminal (bottom / vertical / float) | built-in |
 | `<leader>t-` / `<leader>tv` | Split window, new shell below / beside | built-in |
-| `<C-\>` | Toggle terminal (any mode) | built-in |
+| `<C-\>` | Toggle terminal (normal/terminal mode) | built-in |
 | `<S-h>` / `<S-l>` | Prev / next buffer | built-in |
 | `<leader>bd` / `<leader>bp` | Delete / pin buffer | built-in |
 | `<leader>uu` | Undo tree (visual history) | built-in (0.12) |
@@ -106,9 +109,10 @@ copy/paste, `.` toggle hidden, `t` open in tab.
 | `gO` / `gW` | Document / workspace symbols | LSP |
 | `<leader>th` | Toggle inlay hints | LSP |
 | `<leader>lr` | Restart LSP servers | built-in (0.12) |
+| `:NvimCheckLsp` | Native LSP health check (`:checkhealth vim.lsp`) | built-in |
 | `<leader>fr` | Project find & replace | `grug-far.nvim` |
 | `<leader>rr` | Refactoring menu | `refactoring.nvim` |
-| `<leader>p` | Paste image from clipboard | `img-clip.nvim` |
+| `<leader>ip` | Paste image from clipboard | `img-clip.nvim` |
 | `<leader>hr` | Send HTTP request (`.http` files) | `rest.nvim` |
 | `<leader>R` / `<leader>rf` | Run current file (Go: `go run .`) | built-in |
 | `:DiffOrig` | Diff buffer vs saved file | built-in |
@@ -273,18 +277,15 @@ renumber automatically (supports `-`/`*`/`+` and `1.`/`1)`).
 
 | Keybinding | Action | Plugin |
 | :--- | :--- | :--- |
-| `<leader>gb` | Toggle inline git blame | `blame.nvim` |
-| `<leader>rr` | Refactoring menu | `refactoring.nvim` |
 | `<leader>tr` / `<leader>ts` / `<leader>to` | Run test / summary / output | `neotest` |
-| `<leader>hr` | Send HTTP request | `rest.nvim` |
 | `<leader>o` | Toggle outline sidebar | `aerial.nvim` |
-| `<leader>fr` | Project find & replace | `grug-far.nvim` |
-| `<leader>p` | Paste image from clipboard | `img-clip.nvim` |
 | `<leader>st` | Search TODO comments | `todo-comments.nvim` |
+
+Go debugging: press `<leader>dT` once per session to load dap-go configs before `<leader>dc` in Go buffers.
 
 `snacks.nvim` (`vim.ui.input`/`select`) and `nvim-bqf` (quickfix preview) improve
 existing UI automatically. `which-key.nvim` shows key hints (groups: `[B]uffer`,
-`[X]` Trouble, `[V]isits`).
+`[X]` Trouble, `[V]isits`, `[P]rofiler`, and more — see the group spec in `lua/plugins/visual.lua`).
 
 ### 🔁 grug-far (project find & replace)
 
@@ -301,8 +302,8 @@ Limit scope with the files filter (e.g. `*.py`); `<CR>` on a match jumps to it.
 
 ## 🐚 Terminal Navigation
 
-When inside the terminal: `<Esc>` or `jk` exits terminal mode; `<Esc><Esc>` also
-exits; `<C-h/j/k/l>` switches directly to another window.
+When inside the terminal: `jk` exits terminal mode (`<Esc>` passes through to
+the job; `<Esc><Esc>` also exits); `<C-h/j/k/l>` switches directly to another window.
 
 ## 🎨 Themes
 
@@ -330,6 +331,8 @@ onedark, poimandres, rose-pine, and more. Nerd Font required (`have_nerd_font=tr
 - `tree-sitter` CLI is required (not via Mason) for `:TSInstall`.
 - `:StartupTime` profiles startup; its headless `+q` omits UI/VimEnter stages, so the log is a lower bound. `:NvimCheckPythonLsp` reports Python tooling.
 - `:SudoWrite` writes a root-owned buffer via `sudo tee`; `:ASToggle` toggles auto-save.
+
+Generic references: [TMUX.md](TMUX.md), [vim-motions-cheatsheet.md](vim-motions-cheatsheet.md) (note: its `ga` char-info is overridden by mini.align `ga` here).
 
 ---
 *Generated from the config files; regenerate after adding keymaps.*

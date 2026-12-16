@@ -1,6 +1,6 @@
 ---@module 'config.python_lsp'
 -- Python LSP ladder: ty -> pyrefly -> pyright-langserver, first hit on PATH
--- wins (AGENTS.md trap 13). The CHOICE lives here so tests/test_python_tools.lua
+-- wins (AGENTS.md trap 14). The CHOICE lives here so tests/test_python_tools.lua
 -- can drive it with a mocked vim.fn.executable; lua/plugins/lsp.lua keeps only
 -- the registration (filetypes, root markers, vim.lsp.config).
 -- ponytail: executable() only — no spawn, no vim.system, no PATH probing, so

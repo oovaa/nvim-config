@@ -1,3 +1,5 @@
+> Historical snapshot — superseded by CI/README; figures (nvim 0.12.x) predate the 0.13 pin.
+
 # CI verification report
 
 ## Environment

@@ -14,7 +14,7 @@ return {
   {
     'MeanderingProgrammer/render-markdown.nvim',
     ft = { 'markdown', 'markdown.*' },
-    dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+    dependencies = { 'nvim-tree/nvim-web-devicons' },
     -- ponytail: guard per buffer in config. A `cond` runs once at lazy.setup()
     -- against the startup buffer only — it either disables rendering for the
     -- whole session or never guards a large file opened later.
@@ -58,8 +58,9 @@ return {
     ft = { 'css', 'html', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'lua', 'vim', 'toml' },
     cmd = 'ColorizerToggle',
     config = function()
+      local color_fts = { 'css', 'html', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'lua', 'vim', 'toml' }
       require('colorizer').setup {
-        filetypes = { '*' },
+        filetypes = color_fts,
         user_default_options = {
           RGB = true,
           RRGGBB = true,
@@ -71,6 +72,7 @@ return {
       vim.api.nvim_create_autocmd('BufWinEnter', {
         group = vim.api.nvim_create_augroup('colorizer-size-guard', { clear = true }),
         callback = function(ev)
+          if not vim.tbl_contains(color_fts, vim.bo[ev.buf].filetype) then return end
           local name = vim.api.nvim_buf_get_name(ev.buf)
           -- getfsize returns -1/-2 on error; fs_stat nil-check is exact.
           local ok, st = pcall(vim.uv.fs_stat, name)

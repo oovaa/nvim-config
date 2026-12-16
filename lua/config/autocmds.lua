@@ -8,7 +8,7 @@ local large_file_size = tonumber(vim.g.large_file_size) or (1024 * 1024)
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-  callback = function() vim.hl.on_yank() end,
+  callback = function() vim.hl.hl_op() end,
 })
 
 -- Spell checking for prose filetypes (opt-in elsewhere via <leader>us).
@@ -179,13 +179,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
 vim.api.nvim_create_autocmd('TermOpen', {
   group = vim.api.nvim_create_augroup('terminal-keymaps', { clear = true }),
   callback = function(args)
-    local opts = { buffer = args.buf }
-    vim.keymap.set('t', 'jk', [[<C-\><C-n>]], opts)
-    vim.keymap.set('t', '<C-h>', [[<Cmd>wincmd h<CR>]], opts)
-    vim.keymap.set('t', '<C-j>', [[<Cmd>wincmd j<CR>]], opts)
-    vim.keymap.set('t', '<C-k>', [[<Cmd>wincmd k<CR>]], opts)
-    vim.keymap.set('t', '<C-l>', [[<Cmd>wincmd l<CR>]], opts)
-    vim.keymap.set('t', '<C-w>', [[<C-\><C-n><C-w>]], opts)
+    local function tmap(lhs, rhs, desc) vim.keymap.set('t', lhs, rhs, { buf = args.buf, desc = desc }) end
+    tmap('jk', [[<C-\><C-n>]], 'Terminal: exit to normal mode')
+    tmap('<C-h>', [[<Cmd>wincmd h<CR>]], 'Terminal: window left')
+    tmap('<C-j>', [[<Cmd>wincmd j<CR>]], 'Terminal: window down')
+    tmap('<C-k>', [[<Cmd>wincmd k<CR>]], 'Terminal: window up')
+    tmap('<C-l>', [[<Cmd>wincmd l<CR>]], 'Terminal: window right')
+    tmap('<C-w>', [[<C-\><C-n><C-w>]], 'Terminal: window command prefix')
   end,
 })
 
@@ -203,9 +203,9 @@ vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile' }, {
   end,
 })
 
--- Auto-reload files when changed on disk on focus/enter (idle is covered by
+-- Auto-reload files when changed on disk on focus (idle is covered by
 -- the idle-upkeep CursorHold handler above).
-vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter' }, {
+vim.api.nvim_create_autocmd('FocusGained', {
   group = vim.api.nvim_create_augroup('auto-checktime', { clear = true }),
   callback = function() pcall(vim.cmd, 'silent! checktime') end,
 })
@@ -259,7 +259,7 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'http',
   desc = 'HTTP buffer mappings',
   group = vim.api.nvim_create_augroup('http-keymaps', { clear = true }),
-  callback = function(args) vim.keymap.set('n', '<leader>hr', '<cmd>Rest run<cr>', { buffer = args.buf, desc = 'HTTP Request' }) end,
+  callback = function(args) vim.keymap.set('n', '<leader>hr', '<cmd>Rest run<cr>', { buf = args.buf, desc = 'HTTP Request' }) end,
 })
 
 -- docker-compose files get the docker-compose LSP (docker_compose_language_service).

@@ -22,6 +22,9 @@ M._bar_bg = nil
 local diag_icons = vim.g.have_nerd_font and { vim.fn.nr2char(0xf057), vim.fn.nr2char(0xf071), vim.fn.nr2char(0xf05a), vim.fn.nr2char(0xf0eb) }
   or { 'E', 'W', 'I', 'H' }
 local diag_hls = { 'SL_diag_e', 'SL_diag_w', 'SL_diag_i', 'SL_diag_h' }
+local branch_glyph = vim.g.have_nerd_font and (vim.fn.nr2char(0xe0a0) .. ' ') or ''
+local ro_glyph = vim.g.have_nerd_font and (' ' .. vim.fn.nr2char(0xf033e)) or ' [RO]'
+local lsp_glyph = vim.g.have_nerd_font and (vim.fn.nr2char(0xf0136) .. ' ') or ''
 
 function M._count_diags(buf)
   -- ponytail: count() reads the diagnostic cache by severity in one pass;
@@ -42,7 +45,13 @@ end
 function M._refresh_lsp(buf)
   local name = ''
   local ok, clients = pcall(vim.lsp.get_clients, { bufnr = buf })
-  if ok and clients and #clients > 0 then name = clients[1].name or '' end
+  if ok and clients and #clients > 0 then
+    local names = {}
+    for _, c in ipairs(clients) do
+      if c.name then names[#names + 1] = c.name end
+    end
+    name = table.concat(names, ', ')
+  end
   M._lsp_name[buf] = name
 end
 
@@ -286,8 +295,6 @@ function M.setup_lualine()
 
     -- branch
     local branch = vim.b.gitsigns_head or vim.g.gitsigns_head or ''
-    -- branch glyph as a codepoint, not a literal PUA char (invisible in source)
-    local branch_glyph = vim.g.have_nerd_font and (vim.fn.nr2char(0xe0a0) .. ' ') or ''
     local branch_s = branch ~= '' and ('%#SL_branch#' .. branch_glyph .. esc(branch) .. hl_b) or ''
     -- diff (gitsigns_status_dict)
     local diff_s = ''
@@ -334,7 +341,7 @@ function M.setup_lualine()
     end
     fname = esc(fname)
     if vim.bo.modified then fname = fname .. ' [+]' end
-    if vim.bo.readonly then fname = fname .. (vim.g.have_nerd_font and (' ' .. vim.fn.nr2char(0xf033e)) or ' [RO]') end
+    if vim.bo.readonly then fname = fname .. ro_glyph end
     -- spell flag mirrors the <leader>us toggle (visible state, only when on)
     if vim.wo.spell then fname = fname .. ' %#SL_search#SPELL' .. hl_c end
 
@@ -379,7 +386,6 @@ function M.setup_lualine()
     else
       prog = M._progress.s
     end
-    local lsp_glyph = vim.g.have_nerd_font and (vim.fn.nr2char(0xf0136) .. ' ') or ''
     local lsp_s = prog ~= '' and ('%#SL_lsp#' .. prog .. hl_c) or (lsp_name == '' and '' or '%#SL_lsp#' .. lsp_glyph .. lsp_name .. hl_c)
 
     local ft_s = vim.bo.filetype
@@ -416,7 +422,14 @@ function M.setup_lualine()
     -- lualine had no separators; %< truncates the filename side first in narrow splits
     local left = hl_a .. ' ' .. mode .. ' ' .. hl_b .. (macro_s ~= '' and ' ' .. macro_s .. ' ' or '') .. (b_s ~= '' and ' ' .. b_s .. ' ' or ' ')
     local center = hl_c .. ' %<' .. icon_s .. fname .. ' ' .. search_s
-    local right_x = hl_c .. (lsp_s ~= '' and ' ' .. lsp_s .. ' ' or ' ') .. (ft_s ~= '' and ' ' .. ft_s or '') .. ' '
+    local enc_s = vim.bo.fileencoding ~= '' and vim.bo.fileencoding ~= 'utf-8' and vim.bo.fileencoding or ''
+    local ff_s = vim.bo.fileformat ~= 'unix' and vim.bo.fileformat or ''
+    local right_x = hl_c
+      .. (lsp_s ~= '' and ' ' .. lsp_s .. ' ' or ' ')
+      .. (enc_s ~= '' and ' ' .. enc_s or '')
+      .. (ff_s ~= '' and ' ' .. ff_s or '')
+      .. (ft_s ~= '' and ' ' .. ft_s or '')
+      .. ' '
     local right_y = hl_c .. ' %p%% '
     local right_z = hl_a .. ' %l/%L:%c ' .. '%*'
     return left .. center .. '%=' .. right_x .. right_y .. right_z

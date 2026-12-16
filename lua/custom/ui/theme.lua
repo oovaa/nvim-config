@@ -65,7 +65,7 @@ function M.setup()
   vim.api.nvim_create_autocmd('ColorScheme', {
     group = vim.api.nvim_create_augroup('ThemePersistence', { clear = true }),
     callback = function(ev)
-      if ev.match then M.save(ev.match) end
+      if ev.match and not M._no_save then M.save(ev.match) end
     end,
   })
 

@@ -6,9 +6,9 @@
  This is your Neovim configuration. Every setting is explained so you can
  understand what it does, change it safely, and know the effect of your changes.
 
- 7. vim.loader bytecode cache enabled (re-parse avoidance)
- 8. lazy.nvim module cache enabled (enabled = true)
- 9. Node provider disabled (joins perl/ruby)
+ 1. vim.loader bytecode cache enabled (re-parse avoidance)
+ 2. lazy.nvim module cache enabled (enabled = true)
+ 3. Node provider disabled (joins perl/ruby)
 
 
   MEASURED STARTUP TIME: ~150-190ms warm headless (measured 2026-11-09; see README)
@@ -36,17 +36,17 @@
    lua/config/runner.lua     builtin code runner via :terminal
    lua/custom/ui/theme.lua   theme persistence + mode-colored line numbers
    lua/custom/ui/init.lua    builtin statusline/tabline/dashboard wiring
-   lua/custom/plugins/       personal plugins (molten, image, qol, themes)
+   lua/custom/plugins/       personal plugins (molten, image, qol, themes, kitehost)
     lua/plugins/visual.lua       guess-indent, gitsigns, which-key
    lua/plugins/lsp.lua          mason + native vim.lsp servers
    lua/plugins/formatting.lua   actions-preview, conform
    lua/plugins/completion.lua   blink.cmp
    lua/plugins/colorscheme.lua  tokyonight (+ saved-theme restore)
-   lua/plugins/editing.lua      todo, mini, ts-comments, auto-save, vtsls
+   lua/plugins/editing.lua      todo, mini, ts-comments, auto-save, vtsls, rustaceanvim, jdtls
    lua/plugins/treesitter.lua   treesitter, autotag
     lua/plugins/ui.lua           snacks explorer, nvim-lint
    lua/plugins/navigation.lua   flash
-   lua/plugins/debugging.lua    nvim-dap (python)
+   lua/plugins/debugging.lua    nvim-dap (python, go)
    lua/plugins/appearance.lua   render-markdown, colorizer
 
  Key Mappings Reference:
@@ -68,7 +68,7 @@
 -- ============================================================================
 -- BYTECODE CACHE (fastest, safest startup win)
 -- Caches compiled Lua modules so Neovim doesn't re-parse every file on boot.
--- Requires Neovim >= 0.9. Pairs well with lazy.nvim's own module cache below.
+-- Requires Neovim >= 0.12. Pairs well with lazy.nvim's own module cache below.
 -- NOTE: floor is 0.12 (CI pins v0.13.0) — 0.12-only options in
 -- lua/config/options.lua are set unguarded.
 -- ============================================================================
@@ -248,21 +248,6 @@ require('lazy').setup({
     },
   },
 })
-
--- lazy.nvim 11.17.5: Render.new() leaves `locations` nil until the first
--- throttled update(), but the Lazy UI's <cr> mapping reaches get_plugin() in
--- that window -> E5108 ipairs(nil). Initialize it at construction so every
--- reader (get_plugin/get_row/next/prev) is safe before the first render.
-local render = require 'lazy.view.render'
-if not render._locations_init then
-  render._locations_init = true
-  local new_render = render.new
-  function render.new(view)
-    local self = new_render(view)
-    self.locations = {}
-    return self
-  end
-end
 
 -- BUILTIN UI: statusline/tabline/dashboard (replaces lualine/bufferline/alpha)
 require('custom.ui.init').setup()
