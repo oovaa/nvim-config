@@ -8,7 +8,7 @@ local large_file_size = tonumber(vim.g.large_file_size) or (1024 * 1024)
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-  callback = function() vim.hl.hl_op() end,
+  callback = function() (vim.hl.hl_op or vim.hl.on_yank)() end, -- hl_op is 0.13+; on_yank deprecated there
 })
 
 -- Spell checking for prose filetypes (opt-in elsewhere via <leader>us).
