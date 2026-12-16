@@ -191,7 +191,7 @@ function M.run(H, TMP)
       { lnum = 0, col = 0, severity = 1, message = 'e' },
       { lnum = 1, col = 0, severity = 2, message = 'w' },
     })
-    vim.api.nvim_exec_autocmds('DiagnosticChanged', { buffer = b, modeline = false })
+    vim.api.nvim_exec_autocmds('DiagnosticChanged', { buf = b, modeline = false })
     local c = spec._diag_counts[b]
     if not c or c.total ~= 2 then return 'cache not set after DiagnosticChanged: ' .. vim.inspect(c) end
     vim.cmd 'vsplit'
@@ -199,7 +199,7 @@ function M.run(H, TMP)
     pcall(vim.cmd, 'only')
     if spec._diag_counts[b].total ~= 2 then return 'cache lost after redraw in a second window' end
     pcall(vim.cmd, 'source $MYVIMRC')
-    vim.api.nvim_exec_autocmds('DiagnosticChanged', { buffer = b, modeline = false })
+    vim.api.nvim_exec_autocmds('DiagnosticChanged', { buf = b, modeline = false })
     c = spec._diag_counts[b]
     if not c or c.total ~= 2 then return 'cache lost after reload: ' .. vim.inspect(c) end
     local tmp = vim.api.nvim_create_buf(true, false)
@@ -263,7 +263,7 @@ function M.run(H, TMP)
       pcall(vim.cmd, 'bdelete!')
     end
     local md = TMP .. '/spell.md'
-    vim.fn.writefile { '# hi', md }
+    vim.fn.writefile({ '# hi' }, md)
     pcall(vim.cmd, 'silent! edit! ' .. vim.fn.fnameescape(md))
     if not vim.wo.spell then return 'markdown spell not enabled in first window' end
     vim.cmd 'split'
@@ -389,7 +389,7 @@ function M.run(H, TMP)
       return terminals()
     end
     local py = TMP .. '/cross.py'
-    vim.fn.writefile { 'print(1)', py }
+    vim.fn.writefile({ 'print(1)' }, py)
     local c = spawn('python', py)
     if not c:find('cross.py', 1, true) then return 'python runner cmd missing file: ' .. c end
     if not c:find('python3', 1, true) then return 'python runner did not use python3: ' .. c end
@@ -452,7 +452,7 @@ function M.run(H, TMP)
       'DirChanged',
       'OptionSet',
     } do
-      if not skip[ev] then pcall(vim.api.nvim_exec_autocmds, ev, { buffer = b }) end
+      if not skip[ev] then pcall(vim.api.nvim_exec_autocmds, ev, { buf = b }) end
     end
     vim.api.nvim_exec_autocmds('ModeChanged', { pattern = 'i:*' })
     vim.api.nvim_exec_autocmds('ModeChanged', { pattern = 'n:*' })
@@ -651,7 +651,7 @@ function M.run(H, TMP)
 
   t('auto-save defer across mode transitions (insert/normal) x LSP', function()
     local p = TMP .. '/defer.py'
-    vim.fn.writefile { 'x = 1', p }
+    vim.fn.writefile({ 'x = 1' }, p)
     vim.cmd 'silent! %bwipeout!'
     vim.cmd('silent! edit! ' .. vim.fn.fnameescape(p))
     local b = vim.api.nvim_get_current_buf()
@@ -670,16 +670,16 @@ function M.run(H, TMP)
 
   t('diag float on CursorHold with long msg x 2 windows x reload', function()
     local p = TMP .. '/float.lua'
-    vim.fn.writefile { 'local x = 1', p }
+    vim.fn.writefile({ 'local x = 1' }, p)
     pcall(vim.cmd, 'silent! edit! ' .. vim.fn.fnameescape(p))
     local b = vim.api.nvim_get_current_buf()
     local ns = vim.api.nvim_create_namespace 'cross-float'
     vim.diagnostic.set(ns, b, { { lnum = 0, col = 0, severity = 1, message = string.rep('very long diagnostic ', 20) } })
     vim.cmd 'vsplit'
-    pcall(vim.api.nvim_exec_autocmds, 'CursorHold', { buffer = b })
+    pcall(vim.api.nvim_exec_autocmds, 'CursorHold', { buf = b })
     vim.wait(120)
     pcall(vim.cmd, 'source $MYVIMRC')
-    pcall(vim.api.nvim_exec_autocmds, 'CursorHold', { buffer = b })
+    pcall(vim.api.nvim_exec_autocmds, 'CursorHold', { buf = b })
     vim.wait(120)
     vim.diagnostic.reset(ns, b)
     pcall(vim.cmd, 'only')
@@ -691,12 +691,12 @@ function M.run(H, TMP)
     if h.biome_root(TMP) ~= nil then return 'biome_root accepted temp dir' end
     local proj = TMP .. '/proj'
     vim.fn.mkdir(proj, 'p')
-    vim.fn.writefile { '{}', proj .. '/biome.json' }
+    vim.fn.writefile({ '{}' }, proj .. '/biome.json')
     if h.biome_root(proj) ~= proj then return 'biome_root missed project root' end
     if h.js_linter(proj) ~= 'biome' then return 'js_linter did not pick biome' end
     if h.js_linter(TMP) ~= 'oxlint' then return 'js_linter did not fall back to oxlint' end
     local bj = vim.fn.expand '~' .. '/biome.json'
-    vim.fn.writefile { '{}', bj }
+    vim.fn.writefile({ '{}' }, bj)
     if h.biome_root(vim.fn.expand '~') ~= nil then return 'biome_root accepted $HOME' end
     if h.biome_root(vim.fn.expand '~/.config') ~= nil then return 'biome_root leaked $HOME config into subdirectory' end
     os.remove(bj)
@@ -779,7 +779,7 @@ function M.run(H, TMP)
     local ok, notifier = pcall(require, 'snacks.notifier')
     if not ok then return 'no notifier' end
     local p = TMP .. '/bad.json'
-    vim.fn.writefile { '{ bad json', p }
+    vim.fn.writefile({ '{ bad json' }, p)
     pcall(vim.cmd, 'silent! edit! ' .. vim.fn.fnameescape(p))
     for _ = 1, 3 do
       pcall(vim.api.nvim_feedkeys, vim.api.nvim_replace_termcodes('<leader>ff', true, false, true), 'x', false)

@@ -121,7 +121,7 @@ do
   H.falsy('option: diagnostic update_in_insert', d.update_in_insert)
   H.truthy('option: diagnostic severity_sort', d.severity_sort)
   H.eq('option: diagnostic float border', 'rounded', d.float and d.float.border)
-  H.eq('option: diagnostic virtual_text current_line', true, d.virtual_text and d.virtual_text.current_line)
+  H.eq('option: diagnostic virtual_text off (diag_float owns the message)', false, d.virtual_text)
   H.truthy('option: diagnostic jump wrap', d.jump and d.jump.wrap)
   H.eq('option: diagnostic underline min severity', vim.diagnostic.severity.WARN, d.underline and d.underline.severity and d.underline.severity.min)
 
@@ -302,7 +302,7 @@ do
     if not skip[ev] then
       H.t('autocmd: ' .. ev, function()
         vim.cmd 'messages clear'
-        pcall(vim.api.nvim_exec_autocmds, ev, { buffer = buf })
+        pcall(vim.api.nvim_exec_autocmds, ev, { buf = buf })
         vim.wait(60)
         local bad = H.error_text(vim.api.nvim_exec2('messages', { output = true }).output or '')
         if #bad == 0 then return true end
@@ -543,7 +543,7 @@ do
     return c and c.total or 0
   end
   H.eq('cache: starts empty', 0, counts())
-  vim.api.nvim_exec_autocmds('DiagnosticChanged', { buffer = buf, modeline = false })
+  vim.api.nvim_exec_autocmds('DiagnosticChanged', { buf = buf, modeline = false })
   vim.diagnostic.set(ns, buf, {
     { lnum = 0, col = 0, severity = vim.diagnostic.severity.ERROR, message = 'a' },
     { lnum = 1, col = 0, severity = vim.diagnostic.severity.WARN, message = 'b' },
@@ -852,7 +852,7 @@ do
     local target = 'notatransfer://host/tmp/should-not-exist/deep/f.txt'
     local buf = vim.api.nvim_get_current_buf()
     vim.api.nvim_buf_set_name(buf, target)
-    pcall(vim.api.nvim_exec_autocmds, 'BufWritePre', { buffer = buf })
+    pcall(vim.api.nvim_exec_autocmds, 'BufWritePre', { buf = buf })
     local made = vim.fn.isdirectory(vim.fn.fnamemodify(target, ':p:h')) == 1
     pcall(vim.api.nvim_buf_set_name, buf, '')
     return not made or ('created a local directory for ' .. target)

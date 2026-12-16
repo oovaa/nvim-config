@@ -69,7 +69,7 @@ describe('qol plugins', function()
     local buf = vim.api.nvim_create_buf(true, false)
     vim.api.nvim_buf_set_name(buf, vim.fn.tempname() .. '.http')
     vim.bo[buf].filetype = 'http'
-    vim.api.nvim_exec_autocmds('FileType', { buffer = buf })
+    vim.api.nvim_exec_autocmds('FileType', { buf = buf })
     local m = vim.fn.maparg('<leader>hr', 'n', false, true)
     assert.is_not_nil(m and next(m) ~= nil, '<leader>hr must exist in an http buffer')
     pcall(vim.api.nvim_buf_delete, buf, { force = true })

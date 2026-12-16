@@ -84,7 +84,7 @@ describe('config behaviour', function()
         requested[i] = nil
       end
       vim.bo[buf].filetype = vim.bo[buf].filetype
-      vim.api.nvim_exec_autocmds('FileType', { buffer = buf })
+      vim.api.nvim_exec_autocmds('FileType', { buf = buf })
       return vim.list_slice(requested, 1, #requested)
     end
 

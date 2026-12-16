@@ -101,12 +101,13 @@ describe('performance', function()
 
   it('enables only the snacks modules this config uses', function()
     local sc = require('snacks').config
-    for _, mod in ipairs { 'input', 'notifier', 'picker', 'explorer', 'scope', 'indent' } do
+    for _, mod in ipairs { 'input', 'notifier', 'picker', 'explorer', 'indent' } do
       assert.is_true(sc[mod] and sc[mod].enabled, 'snacks.' .. mod .. ' must be enabled')
     end
     -- opt-in and deliberately off: scroll fought vim.o.smoothscroll,
-    -- statuscolumn would fight the custom statusline, toggle is unused.
-    for _, mod in ipairs { 'scroll', 'statuscolumn', 'toggle' } do
+    -- statuscolumn would fight the custom statusline, toggle is unused,
+    -- scope was dropped from opts (unused; indent covers the visual cue).
+    for _, mod in ipairs { 'scroll', 'statuscolumn', 'toggle', 'scope' } do
       assert.is_falsy(sc[mod] and sc[mod].enabled, 'snacks.' .. mod .. ' must stay off')
     end
     -- words is off: <leader>uH (LSP document highlight) is the single toggle.
@@ -273,7 +274,7 @@ describe('performance', function()
       vim.cmd = function(c)
         if tostring(c):match '^TSInstall' then rec.installed[#rec.installed + 1] = tostring(c) end
       end
-      vim.api.nvim_exec_autocmds('FileType', { group = 'treesitter-start', buffer = buf })
+      vim.api.nvim_exec_autocmds('FileType', { group = 'treesitter-start', buf = buf })
     end)
     vim.treesitter.start, vim.treesitter.stop, vim.cmd = real_start, real_stop, real_cmd
     if not ok then error(err) end

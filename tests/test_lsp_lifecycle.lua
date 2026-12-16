@@ -71,7 +71,7 @@ describe('lsp lifecycle', function()
     vim.fn.writefile({}, project .. '/tailwind.config.js')
     vim.api.nvim_buf_set_name(buf, project .. '/src/index.ts')
     vim.bo[buf].filetype = 'typescript'
-    vim.api.nvim_exec_autocmds('FileType', { buffer = buf })
+    vim.api.nvim_exec_autocmds('FileType', { buf = buf })
 
     local old_root, calls = vim.fs.root, {}
     vim.fs.root = function(source, markers)
@@ -174,7 +174,7 @@ describe('lsp lifecycle', function()
     end
     local function highlight_ids()
       local ids = {}
-      for _, autocmd in ipairs(vim.api.nvim_get_autocmds { buffer = buf }) do
+      for _, autocmd in ipairs(vim.api.nvim_get_autocmds { buf = buf }) do
         if autocmd.group_name == 'kickstart-lsp-highlight' then ids[#ids + 1] = autocmd.id end
       end
       return ids

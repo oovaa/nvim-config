@@ -20,7 +20,7 @@ describe('keymaps/autocmds', function()
     assert.is_true(vim.tbl_isempty(vim.diagnostic.get(buf, { lnum = 0 })))
     -- Drive the diag_float state machine on a clean line: open_diag_float must
     -- bail out via its no-diagnostics guard rather than raising.
-    local ok, err = pcall(vim.api.nvim_exec_autocmds, 'CursorMoved', { buffer = buf })
+    local ok, err = pcall(vim.api.nvim_exec_autocmds, 'CursorMoved', { buf = buf })
     assert.is_true(ok, tostring(err))
   end)
   it('closes a tracked diagnostic float when diagnostics disappear', function()
@@ -30,7 +30,7 @@ describe('keymaps/autocmds', function()
     vim.diagnostic.set(ns, buf, {
       { lnum = 0, col = 0, severity = vim.diagnostic.severity.ERROR, message = 'stale float' },
     })
-    vim.api.nvim_exec_autocmds('CursorMoved', { buffer = buf })
+    vim.api.nvim_exec_autocmds('CursorMoved', { buf = buf })
     local opened = vim.wait(500, function()
       local win = _G._diag_float_state and _G._diag_float_state.win
       return win ~= nil and vim.api.nvim_win_is_valid(win)
@@ -61,7 +61,7 @@ describe('keymaps/autocmds', function()
     vim.bo[target].filetype = 'markdown'
     vim.wo[target_win].spell, vim.wo[other_win].spell = false, false
     -- Fire only this config's group, for a non-current buffer.
-    vim.api.nvim_exec_autocmds('FileType', { buffer = target, group = 'spell-prose' })
+    vim.api.nvim_exec_autocmds('FileType', { buf = target, group = 'spell-prose' })
     assert.is_true(vim.wo[target_win].spell, 'the prose window must gain spell')
     assert.is_false(vim.wo[other_win].spell, 'the window showing another buffer must stay untouched')
     vim.wo[target_win].spell, vim.wo[other_win].spell = false, false
