@@ -29,9 +29,9 @@ Checked by `:checkhealth config`. Install what's missing:
 | `git` | plugins, blame, lazy updates | OS package manager |
 | `rg` | snacks grep, grug-far | `brew install ripgrep` |
 | `fd` | Fast file finding (snacks pickers) | `brew install fd` |
-| `bun` | JS/TS runs, biome install | `curl -fsSL https://bun.sh/install \| bash` |
+| `bun` | JS/TS runs, biome install | [bun.sh install docs](https://bun.sh/docs/installation) |
 | `node` | LSP servers | `brew install node` |
-| `python3` + `pynvim` | molten, neotest-python | `pip install pynvim jupyter ipykernel` |
+| `python3` + `pynvim` | molten, neotest-python | `uv venv ~/.local/share/nvim/venv && uv pip install --python ~/.local/share/nvim/venv/bin/python pynvim jupyter ipykernel` |
 | `make`, C compiler | tree-sitter grammar builds (the CLI compiles) | OS package manager |
 | `tree-sitter` | builds every nvim-treesitter parser (see below) | `brew install tree-sitter` |
 | `biome` | JS/TS format + lint (Mason-managed; bun global optional) | `:Mason` (or `bun add -g @biomejs/biome`) |

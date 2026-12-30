@@ -1361,7 +1361,7 @@ do
     return m.buffer == 1 or 'not buffer-local'
   end)
   H.t('clipboard: unnamedplus is only set when a clipboard tool exists', function()
-    if vim.env.SSH_CONNECTION then return { level = 'WARN', msg = 'over ssh, skipped' } end
+    if vim.env.SSH_CONNECTION or vim.env.SSH_TTY or vim.env.SSH_CLIENT then return { level = 'WARN', msg = 'over ssh, skipped' } end
     if vim.o.clipboard == '' then return { level = 'WARN', msg = 'clipboard is empty (ssh), nothing to check' } end
     local tool = vim.fn.executable 'wl-copy' == 1 or vim.fn.executable 'xclip' == 1 or vim.fn.executable 'xsel' == 1 or vim.o.clipboard == 'unnamed'
     return tool or { level = 'WARN', msg = 'clipboard=' .. vim.o.clipboard .. ' but no wl-copy/xclip/xsel found; every yank shells out and may block' }

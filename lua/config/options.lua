@@ -68,6 +68,8 @@ vim.g.loaded_node_provider = 0 -- Disable Node provider (no :Node remote plugins
 -- NOTE: python3 provider is intentionally NOT set here. `= 1` is a mistake
 -- (healthcheck errors on it); leaving it unset lets nvim auto-detect pynvim
 -- (required for molten-nvim). To disable, set to 0.
+local nvim_venv_python = vim.fn.stdpath 'data' .. '/venv/bin/python'
+if vim.fn.executable(nvim_venv_python) == 1 then vim.g.python3_host_prog = nvim_venv_python end
 
 -- ============================================================================
 -- BUILT-IN PLUGIN DISABLES
@@ -134,7 +136,8 @@ vim.opt.shortmess:append 'Ic'
 -- TO CHANGE: Set to 'unnamed' for primary selection (Linux) or 'unnamedplus' for clipboard
 -- EFFECT: You can paste system clipboard with p and copy to system clipboard with y
 -- Skipped over SSH (no forwarding): every yank would hit a missing clipboard.
-if vim.env.SSH_CONNECTION == nil then vim.o.clipboard = 'unnamedplus' end
+local ssh_session = vim.env.SSH_CONNECTION ~= nil or vim.env.SSH_TTY ~= nil or vim.env.SSH_CLIENT ~= nil
+if not ssh_session then vim.o.clipboard = 'unnamedplus' end
 
 -- BREAK INDENT
 -- WHAT: Indents wrapped lines to match the first line's indent

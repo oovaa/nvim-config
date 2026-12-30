@@ -116,28 +116,26 @@ step "2/7  Runtimes (bun, node, python)"
 if have bun; then ok "bun $(bun --version)"; else
   fail "bun — JS/TS tooling (mason bun-backed installs, runner)"
   if (( ! CHECK_ONLY )); then
-    info "installing bun…"
-    curl -fsSL https://bun.sh/install | bash
-    export PATH="$HOME/.bun/bin:$PATH"
-    have bun && ok "bun $(bun --version)" || warn "bun install needs new shell (PATH); re-run script after"
+    warn "install bun from https://bun.sh (verified release), then re-run"
   fi
 fi
 need python3 "python3" "molten, neotest-python"
 
-if have python3 && ! python3 -c "import pynvim" &>/dev/null; then
+VENV_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/venv"
+VENV_PY="$VENV_DIR/bin/python"
+have_pynvim() {
+  python3 -c "import pynvim" &>/dev/null || { [ -x "$VENV_PY" ] && "$VENV_PY" -c "import pynvim" &>/dev/null; }
+}
+if have python3 && ! have_pynvim; then
   fail "pynvim python module"
   if (( ! CHECK_ONLY )); then
-    # uv replaces `pip install --user` (PEP 668 blocks that on externally-managed
-    # pythons); --user keeps the old no-sudo semantics, --break-system-packages
-    # is uv's PEP 668 bypass.
-    if ! have uv; then
-      info "installing uv…"
-      curl -LsSf https://astral.sh/uv/install.sh | sh
-      export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+    if have uv; then
+      info "creating isolated venv at $VENV_DIR…"
+      uv venv "$VENV_DIR" && uv pip install --python "$VENV_PY" pynvim jupyter ipykernel
+      "$VENV_PY" -c "import pynvim" &>/dev/null && ok "pynvim installed (venv)" || warn "pynvim install failed"
+    else
+      warn "uv not found — install it from https://docs.astral.sh/uv/ then re-run, or use a python3 venv"
     fi
-    info "uv pip install pynvim jupyter ipykernel…"
-    uv pip install --user --break-system-packages pynvim jupyter ipykernel
-    python3 -c "import pynvim" &>/dev/null && ok "pynvim installed" || warn "pynvim install failed"
   fi
 else
   have python3 && ok "pynvim python module"

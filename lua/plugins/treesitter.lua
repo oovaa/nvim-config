@@ -23,66 +23,9 @@ return {
 
       local function parser_path(lang) return vim.fs.joinpath(vim.fn.stdpath 'data', 'site', 'parser', lang .. '.so') end
 
-      -- Bootstrap the parsers for the filetypes this config is actually used
-      -- with, so the FileType autocmd below usually finds them already built.
-      -- Scheduled after startup so opening one of these languages never
-      -- blocks on a compile; a language OUTSIDE the list still compiles
-      -- synchronously on first open via the FileType fallback below. pcall'd so
-      -- a missing toolchain is a debug line and not an error, and attempted at
-      -- most once per session (vim.g survives <leader>ur; the table only ever gains
-      -- one key per language, so it cannot grow per reload).
-      -- ponytail: no executable detection here — nvim-treesitter compiles every
-      -- grammar with the tree-sitter CLI, and TSInstall's pcall covers its
-      -- absence; :checkhealth config reports a missing CLI.
-      -- shortcut: one flat install attempt per language per session, with no
-      -- toolchain probe — check `tree-sitter` per language when you need
-      -- preconditions. Headless is skipped: nothing to highlight to save time.
+      -- Parsers install on demand from the FileType handler below (at most once
+      -- per language per session; vim.g survives <leader>ur). No startup sweep.
       vim.g.treesitter_bootstrap = vim.g.treesitter_bootstrap or {}
-      vim.defer_fn(function()
-        if #vim.api.nvim_list_uis() == 0 then return end
-        -- Skip the whole bootstrap when the tree-sitter CLI is missing: every
-        -- TSInstall would just spawn-fail and waste startup work.
-        if vim.fn.executable 'tree-sitter' == 0 then return end
-        local marks, todo = vim.g.treesitter_bootstrap or {}, {}
-        for _, lang in ipairs {
-          'lua',
-          'vim',
-          'javascript',
-          'typescript',
-          'tsx',
-          'html',
-          'css',
-          'python',
-          'json',
-          'yaml',
-          'markdown',
-          'markdown_inline',
-          'dockerfile',
-          'nginx',
-          'vue',
-          'bash',
-          'c',
-          'cpp',
-          'rust',
-          'go',
-          'gomod',
-          'gosum',
-          'gowork',
-          'java',
-          'toml',
-          'xml',
-          'sql',
-        } do
-          if not marks[lang] and vim.uv.fs_stat(parser_path(lang)) == nil then
-            marks[lang] = true -- at most one attempt per session
-            table.insert(todo, lang)
-          end
-        end
-        -- vim.g hands out a copy of a dict global, so assign the marks back as
-        -- a whole table: `vim.g.treesitter_bootstrap[lang] = true` is a no-op.
-        vim.g.treesitter_bootstrap = marks
-        if #todo > 0 then pcall(vim.cmd, 'TSInstall ' .. table.concat(todo, ' ')) end
-      end, 250)
 
       -- Enable treesitter highlighting via Neovim built-in APIs (main branch doesn't support old config)
       local function start(bufnr)

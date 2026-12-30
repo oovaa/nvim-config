@@ -21,13 +21,14 @@ local required = {
 
 local optional = {
   { bin = 'bun', why = 'JS/TS tooling' },
-  { bin = 'python3', why = 'molten-nvim, neotest-python, pyrefly/ty' },
+  { bin = 'python3', why = 'molten-nvim, neotest-python, pyrefly/ty/pyright' },
   { bin = 'make', why = 'LuaSnip jsregexp build' },
   { bin = 'fd', why = 'snacks picker speed' },
   { bin = 'lazygit', why = '<leader>fg float' },
   { bin = 'docker', why = 'dockerls, docker_compose_language_service (optional)' },
   { bin = 'pyrefly', why = 'python LSP (optional; uv tool install pyrefly)' },
   { bin = 'ty', why = 'fast python LSP fallback (optional)' },
+  { bin = 'pyright-langserver', why = 'python LSP fallback (optional; npm i -g pyright)' },
   { bin = 'vtsls', why = 'typescript LSP (mason-managed; absence silently disables TS)' },
   { bin = 'biome', why = 'fast JS/TS/JSON formatting + lint (optional)' },
   { bin = 'bash-language-server', why = 'bash/sh/zsh LSP' },
@@ -96,7 +97,8 @@ function M.check()
     vim.health.error('neovim ' .. tostring(vim.version()) .. ' is too old — this config needs >= 0.12', 'Upgrade Neovim')
   end
   -- Clipboard provider: unnamedplus needs xclip (X11) or wl-copy (Wayland).
-  if vim.env.SSH_CONNECTION ~= nil then
+  local ssh_session = vim.env.SSH_CONNECTION ~= nil or vim.env.SSH_TTY ~= nil or vim.env.SSH_CLIENT ~= nil
+  if ssh_session then
     vim.health.ok 'clipboard: skipped over SSH (no forwarding)'
   elseif vim.fn.executable 'xclip' == 1 or vim.fn.executable 'wl-copy' == 1 or vim.fn.executable 'pbcopy' == 1 or vim.fn.executable 'win32yank' == 1 then
     vim.health.ok 'clipboard: provider found (unnamedplus works)'

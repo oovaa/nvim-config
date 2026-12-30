@@ -78,7 +78,8 @@ running Neovim for the first time.
 - [`molten-nvim`](https://github.com/benlubas/molten-nvim) + interactive code
   execution needs **Python 3** with `pynvim` and a Jupyter kernel, e.g.:
   ```sh
-  pip install pynvim jupyter ipykernel
+  uv venv ~/.local/share/nvim/venv
+  uv pip install --python ~/.local/share/nvim/venv/bin/python pynvim jupyter ipykernel
   ```
   It also ships its commands as a *remote plugin*, so run `:UpdateRemotePlugins`
   once and then **restart** Neovim — until the manifest lists molten, the
@@ -166,7 +167,7 @@ running Neovim for the first time.
   `plugins/org.eclipse.equinox.launcher_*.jar` (the core jar has no Main-Class).
 
 **Recommended:**
-- [bun](https://bun.sh) — `<leader>R` (code_runner) executes JS/TS with `bun`.
+- [bun](https://bun.sh) — `<leader>R` (built-in runner) executes JS/TS with `bun`.
 
 > [!NOTE]
 > See [Install Recipes](#install-recipes) for copy-paste install snippets for
@@ -195,9 +196,9 @@ fork to your machine using one of the commands below, depending on your OS.
 > Your fork's URL will be something like this:
 > `https://github.com/<your_github_username>/nvim-config.git`
 
-You likely want to remove `lazy-lock.json` from your fork's `.gitignore` file
-too - it's ignored in the kickstart repo to make maintenance easier, but it's
-[recommended to track it in version control](https://lazy.folke.io/usage/lockfile).
+`lazy-lock.json` is tracked in this repo so plugin versions stay pinned across
+machines and CI. Update it deliberately with `:Lazy update`; after pulling, run
+`:Lazy restore` to match the lockfile.
 
 #### Clone this repository
 

@@ -415,7 +415,7 @@ return {
         if #found > 0 then
           vim.notify('Python LSP available: ' .. table.concat(found, ', '))
         else
-          vim.notify('No Python LSP selected; install ty or pyrefly (optional)', vim.log.levels.WARN)
+          vim.notify('No Python LSP selected; install ty, pyrefly, or pyright-langserver (optional)', vim.log.levels.WARN)
         end
       end, { desc = 'Report the selected Python LSP tooling' })
     end,

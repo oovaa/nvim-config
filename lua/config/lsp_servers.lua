@@ -255,9 +255,16 @@ function M.sync_buffer(bufnr)
         local new_language_id = client.get_language_id(bufnr, filetype)
         local old_language_id = client.attached_buffers and client.attached_buffers[bufnr]
         if old_language_id and old_language_id ~= new_language_id then
-          client:_text_document_did_close_handler(bufnr)
-          client.attached_buffers[bufnr] = new_language_id
-          client:_text_document_did_open_handler(bufnr)
+          local ok = pcall(function()
+            client:_text_document_did_close_handler(bufnr)
+            client.attached_buffers[bufnr] = new_language_id
+            client:_text_document_did_open_handler(bufnr)
+          end)
+          if not ok then
+            -- Private handler names moved: fall back to public detach/attach.
+            pcall(vim.lsp.buf_detach_client, bufnr, client.id)
+            pcall(vim.lsp.buf_attach_client, bufnr, client.id)
+          end
         end
       end
     end

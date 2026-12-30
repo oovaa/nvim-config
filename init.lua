@@ -127,7 +127,8 @@ vim.api.nvim_create_user_command('NvimCheckLsp', function() vim.cmd 'checkhealth
 -- THEME: persistence + mode-colored line numbers live in custom/ui/theme.lua.
 -- Must run BEFORE lazy setup: restores builtin schemes early; the tokyonight
 -- spec (lua/plugins/colorscheme.lua) re-restores after theme plugins are on rtp.
-pcall(function() require('custom.ui.theme').setup() end)
+local theme_ok, theme_err = pcall(function() require('custom.ui.theme').setup() end)
+if not theme_ok then vim.notify('Theme setup failed: ' .. tostring(theme_err), vim.log.levels.ERROR) end
 
 -- NOTIFY THROTTLE (spam guard for auto-save + conform). Lives in
 -- lua/config/notify.lua so the re-wrap behavior is testable; see trap 6.
@@ -224,9 +225,6 @@ require('lazy').setup({
       },
     },
   },
-  -- Startup profiling: costs a little overhead, but powers :Lazy profile and
-  -- tells us which plugin/require actually slows startup when it drifts.
-  profiling = { loader = true, require = true },
   -- Lazy.nvim UI configuration
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the

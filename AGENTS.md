@@ -54,8 +54,9 @@ In nvim, `:checkhealth config` is this repo's own check (`lua/config/health.lua`
    body — lazy never re-reads specs ("Re-sourcing not supported"). Either way every
    `nvim_create_autocmd` needs a named `group = { clear = true }` or it stacks:
    `tests/stress.lua` sources `$MYVIMRC` 4x and fails on any autocmd/keymap growth.
-3. **No lockfile is committed** (`.gitignore` has `lazy-lock.json`), so CI's
-   `lazy.sync()` picks up whatever upstream released. Known case: `molten-nvim`
+3. **The lockfile is committed** (`lazy-lock.json`); CI installs pinned commits
+   with `require('lazy').install { lockfile = true }`. Update plugins
+   deliberately (`:Lazy update`) and commit the lockfile diff. Known case: `molten-nvim`
    v1.9.2 ships no `plugin/` and no `lua/molten/init.lua` *by design* — its
    commands come from the **manifest**, not from python: startup sources
    `stdpath('data')/rplugin.vim` (written by `:UpdateRemotePlugins`), which

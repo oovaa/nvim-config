@@ -248,7 +248,7 @@ next/prev parameter. Provided by `nvim-treesitter-textobjects`;
 | `<leader>di` / `<leader>do` / `<leader>dO` | Step into / over / out | `nvim-dap` |
 | `<leader>dr` | Toggle REPL | `nvim-dap` |
 | `<leader>dt` | Terminate | `nvim-dap` |
-| `<leader>dn` / `<leader>df` / `<leader>ds` | Debug nearest / file / selection | `nvim-dap-python` |
+| `<leader>dn` / `<leader>df` / `<leader>ds` | Debug nearest method / class / selection | `nvim-dap-python` |
 | `<leader>dT` | Debug nearest test (Go) | `nvim-dap-go` |
 
 Supports Python, Go, C/C++, Rust, TS/React, Java (`nvim-dap-go`, `nvim-jdtls`,

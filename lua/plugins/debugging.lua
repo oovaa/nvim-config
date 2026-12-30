@@ -30,7 +30,7 @@ return {
       { '<leader>dl', function() require('dap').run_last() end, desc = '[D]ebug Run [L]ast' },
       { '<leader>dt', function() require('dap').terminate() end, desc = '[D]ebug [T]erminate' },
       { '<leader>dn', function() require('dap-python').test_method() end, desc = '[D]ebug [N]earest Test' },
-      { '<leader>df', function() require('dap-python').test_class() end, desc = '[D]ebug Test [F]ile' },
+      { '<leader>df', function() require('dap-python').test_class() end, desc = '[D]ebug Test [C]lass' },
       { '<leader>ds', function() require('dap-python').debug_selection() end, mode = 'v', desc = '[D]ebug [S]election' },
     },
     config = function()
