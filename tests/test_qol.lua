@@ -29,8 +29,9 @@ describe('qol plugins', function()
   end)
 
   it('drops the plugins that were replaced', function()
-    -- markdown-preview -> image.nvim, dressing -> snacks.input, spectre -> grug-far
-    for _, name in ipairs { 'markdown-preview.nvim', 'dressing.nvim', 'spectre' } do
+    -- markdown-preview -> image.nvim, dressing -> snacks.input, spectre -> grug-far,
+    -- git-blame.nvim -> blame.nvim virtual view
+    for _, name in ipairs { 'markdown-preview.nvim', 'dressing.nvim', 'spectre', 'git-blame.nvim' } do
       assert.is_nil(P[name], name .. ' must no longer be registered')
     end
   end)
@@ -38,6 +39,7 @@ describe('qol plugins', function()
   it('binds each qol plugin to its leader key', function()
     local expected = {
       ['<leader>gb'] = 'Blame',
+      ['<leader>ugb'] = 'Blame',
       ['<leader>rr'] = 'Refactor',
       ['<leader>tr'] = 'Test Run',
       ['<leader>ts'] = 'Test Summary',

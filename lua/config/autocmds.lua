@@ -310,3 +310,35 @@ vim.api.nvim_create_autocmd('WinClosed', {
     if ok and type(sl) == 'table' and type(sl._search) == 'table' then sl._search[tonumber(args.match)] = nil end
   end,
 })
+
+-- Line-width guide matching the repo's formatter configs: prettier 100,
+-- stylua 160, sqruff 180. Window-local, so BufWinEnter re-applies it per split.
+local colorcolumns = {
+  javascript = 100,
+  javascriptreact = 100,
+  typescript = 100,
+  typescriptreact = 100,
+  vue = 100,
+  json = 100,
+  jsonc = 100,
+  html = 100,
+  css = 100,
+  scss = 100,
+  less = 100,
+  markdown = 100,
+  yaml = 100,
+  graphql = 100,
+  lua = 160,
+  sql = 180,
+}
+vim.api.nvim_create_autocmd({ 'FileType', 'BufWinEnter' }, {
+  desc = 'Set colorcolumn from filetype formatter line width',
+  group = vim.api.nvim_create_augroup('colorcolumn-by-ft', { clear = true }),
+  callback = function(args)
+    local width = colorcolumns[vim.bo[args.buf].filetype]
+    local col = width and tostring(width) or ''
+    for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+      vim.wo[win].colorcolumn = col
+    end
+  end,
+})

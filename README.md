@@ -26,7 +26,7 @@ A starting point for Neovim that is:
 * **Navigation & reference**: dropbar breadcrumbs winbar (path + LSP/treesitter symbols, `<leader>;` to pick), neovim-tips browser of 2400+ tips (`<leader>nto` and friends under the `<leader>nt` group), notification history (`<leader>nn`)
 * **Debugging**: nvim-dap for Python, Go, C/C++, Rust, TypeScript/React and Java; molten-nvim + image.nvim for Jupyter-style notebooks
 * **Live preview**: [kitehost.nvim](https://github.com/selimacerbas/kitehost.nvim) — `<leader>hs` serves the current page on 127.0.0.1 and refreshes the browser on save (CSS hot-swaps; `<leader>ht` toggles live reload)
-* **Performance**: warm headless startup ~150–190 ms on this machine (measured 2026-11-09; first boot after a config change is slower while caches rebuild); 74 plugins registered; large-file mode above 1 MiB disables treesitter/LSP/lint/format and more. `:StartupTime` profiles via headless `+q`, which omits UI/VimEnter stages — its log is a lower bound for interactive startup.
+* **Performance**: warm headless startup ~150–190 ms on this machine (measured 2026-11-09; first boot after a config change is slower while caches rebuild); 73 plugins registered; large-file mode above 1 MiB disables treesitter/LSP/lint/format and more. `:StartupTime [file]` profiles a headless boot through `VeryLazy` (including late-loaded plugins); pass a file to include its FileType/LSP handlers. The `--startuptime` log still stops at first screen update, so it shows only early-boot sources.
 
 See `CHEATSHEET.md` for the full keybinding reference.
 

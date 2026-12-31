@@ -130,6 +130,15 @@ function M.setup_bufferline()
     end
     return s .. '%#TabLineFill#%='
   end
+  -- showtabline=2 always draws the bar, even for one buffer; 1 only counts
+  -- tab pages, not buffers. Hide it until a second listed buffer exists.
+  local function update_showtabline()
+    local listed = 0
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.bo[buf].buflisted then listed = listed + 1 end
+    end
+    vim.o.showtabline = listed > 1 and 2 or 0
+  end
   local grp = vim.api.nvim_create_augroup('BuiltinTablineCache', { clear = true })
   vim.api.nvim_create_autocmd({ 'BufAdd', 'BufDelete', 'BufWipeout', 'BufFilePost', 'OptionSet' }, {
     group = grp,
@@ -137,10 +146,14 @@ function M.setup_bufferline()
       if ev.event == 'OptionSet' and ev.match ~= 'buflisted' then return end
       M._bufs = nil
       M._names = nil
+      update_showtabline()
+      -- deletion events fire before the buffer list settles (and before Vim
+      -- creates the replacement empty buffer); recheck once on the next tick.
+      vim.schedule(update_showtabline)
     end,
   })
-  vim.o.showtabline = 2
   vim.o.tabline = '%!v:lua._builtin_tabline()'
+  update_showtabline()
 end
 
 -- aliases for modular entry points

@@ -69,6 +69,19 @@ describe('keymaps/autocmds', function()
     pcall(vim.api.nvim_buf_delete, target, { force = true })
     pcall(vim.api.nvim_buf_delete, other, { force = true })
   end)
+  it('colorcolumn follows the formatter width for the buffer filetype', function()
+    vim.cmd 'enew'
+    local buf = vim.api.nvim_get_current_buf()
+    vim.bo[buf].filetype = 'markdown'
+    assert.equals('100', vim.wo.colorcolumn, 'prettier filetypes use 100')
+    vim.bo[buf].filetype = 'lua'
+    assert.equals('160', vim.wo.colorcolumn, 'lua uses stylua width')
+    vim.bo[buf].filetype = 'sql'
+    assert.equals('180', vim.wo.colorcolumn, 'sql uses sqruff width')
+    vim.bo[buf].filetype = 'text'
+    assert.equals('', vim.wo.colorcolumn, 'unmapped filetypes clear the guide')
+    vim.cmd 'bwipeout!'
+  end)
   it('no duplicate lhs in normal mode keymaps', function()
     local seen, dupes = {}, {}
     for _, m in ipairs(vim.api.nvim_get_keymap 'n') do

@@ -102,21 +102,46 @@ require 'config.options'
 require 'config.keymaps'
 require 'config.autocmds'
 
--- :StartupTime — profile boot time and show the 15 slowest sources,
--- then print lazy.nvim's own profile (loaded count + total ms).
--- Writes a --startuptime log and prints the tail so you can spot regressions.
-vim.api.nvim_create_user_command('StartupTime', function()
+-- :StartupTime [file] — profile boot time and show the 15 slowest sources,
+-- then print lazy.nvim's own profile after VeryLazy plugins have loaded.
+-- Pass a file to include its FileType/LSP handlers in the run.
+vim.api.nvim_create_user_command('StartupTime', function(opts)
   local log = vim.fn.stdpath 'cache' .. '/startup.log'
   vim.fn.delete(log)
-  -- ponytail: headless `+q` omits UI/VimEnter stages, so this log is a lower
-  -- bound on an interactive start. --startuptime appends, so clear it first.
-  vim.cmd('!nvim --startuptime ' .. vim.fn.shellescape(log) .. ' +q && sort -k2,2nr ' .. vim.fn.shellescape(log) .. ' | head -n 15')
-  local ok, lazy = pcall(require, 'lazy')
-  if ok then
-    local s = lazy.stats()
-    print(string.format('lazy.nvim: %d/%d plugins in %.1fms', s.loaded, s.count, s.startuptime))
+  local file = opts.args ~= '' and vim.fn.fnamemodify(opts.args, ':p') or nil
+  if file and vim.fn.filereadable(file) == 0 then
+    vim.notify('StartupTime: cannot read ' .. opts.args, vim.log.levels.ERROR)
+    return
   end
-end, { desc = 'Profile Neovim startup time' })
+  -- ponytail: headless `+q` exits before UIEnter/VeryLazy, so fire UIEnter and
+  -- let the event loop run briefly before quitting. The --startuptime log still
+  -- stops at first screen update; it covers the early-boot breakdown only.
+  local cmd = {
+    'nvim',
+    '--headless',
+    '--startuptime',
+    log,
+    '-c',
+    "lua vim.api.nvim_exec_autocmds('UIEnter', { modeline = false })",
+    '-c',
+    [[lua vim.defer_fn(function()
+      local ok, lazy = pcall(require, 'lazy')
+      if ok then
+        local s = lazy.stats()
+        io.stdout:write(string.format('lazy.nvim: %d/%d plugins in %.1fms\n', s.loaded, s.count, s.startuptime))
+      end
+      vim.cmd 'qa!'
+    end, 200)]],
+  }
+  if file then table.insert(cmd, 5, file) end
+  local res = vim.system(cmd, { text = true }):wait(10000)
+  if vim.fn.filereadable(log) == 1 then
+    local lines = vim.split(vim.fn.system { 'sort', '-k2,2nr', log }, '\n', { plain = true })
+    print(table.concat(vim.list_slice(lines, 1, 15), '\n'))
+  end
+  if res.stdout and res.stdout ~= '' then print(vim.trim(res.stdout)) end
+  if res.code ~= 0 then vim.notify('StartupTime probe failed: ' .. (res.stderr or ''), vim.log.levels.ERROR) end
+end, { nargs = '?', complete = 'file', desc = 'Profile Neovim startup time' })
 
 -- Native 0.12 LSP health (servers, capabilities, attached clients) is one
 -- command away; no need to duplicate those probes in config.health.

@@ -43,26 +43,29 @@ return {
         end
         if name:match '%.min%.' then return end
         local ft = vim.bo[bufnr].filetype
+        local lang
         if ft and ft ~= '' then
           -- ponytail: compound fts (yaml.docker-compose) have no own parser;
           -- TSInstall would error, so install/check the base language. Same
           -- for react compound filetypes — `typescriptreact` resolves to the
           -- `tsx` parser (javascriptreact likewise), never to the literal ft.
           local ft_map = { typescriptreact = 'tsx', javascriptreact = 'javascript', typescriptjsx = 'tsx', sh = 'bash', jsonc = 'json' }
-          local lang = ft_map[ft] or ft:match '^[^.]+'
-          -- same once-per-session state as the bootstrap above, so a language
-          -- whose build failed is not retried on every buffer of that type
-          local marks = vim.g.treesitter_bootstrap or {}
-          if #vim.api.nvim_list_uis() > 0 and vim.fn.executable 'tree-sitter' == 1 and not marks[lang] and vim.uv.fs_stat(parser_path(lang)) == nil then
-            marks[lang] = true
-            vim.g.treesitter_bootstrap = marks -- whole table, see the note above
-            pcall(vim.cmd, 'TSInstall ' .. lang)
-          end
+          lang = ft_map[ft] or ft:match '^[^.]+'
         end
-        -- ponytail: schedule the start so a slow parser build doesn't block
-        -- first paint of the startup file (measured 380-610ms on TS files).
+        -- ponytail: schedule install + start so a slow parser build doesn't
+        -- block first paint of the startup file (measured 380-610ms on TS files).
         vim.schedule(function()
           if not vim.api.nvim_buf_is_valid(bufnr) then return end
+          if lang and #vim.api.nvim_list_uis() > 0 and vim.fn.executable 'tree-sitter' == 1 then
+            -- same once-per-session state as the bootstrap above, so a language
+            -- whose build failed is not retried on every buffer of that type
+            local marks = vim.g.treesitter_bootstrap or {}
+            if not marks[lang] and vim.uv.fs_stat(parser_path(lang)) == nil then
+              marks[lang] = true
+              vim.g.treesitter_bootstrap = marks -- whole table, see the note above
+              pcall(vim.cmd, 'TSInstall ' .. lang)
+            end
+          end
           local ok_ts = pcall(vim.treesitter.start, bufnr)
           -- ponytail: treesitter-backed folding only where a parser actually
           -- attached; manual folding stays the fallback (and large-file mode).

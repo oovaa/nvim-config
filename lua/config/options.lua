@@ -290,13 +290,23 @@ vim.o.cursorline = true
 -- TO CHANGE: Increase for more context, decrease for less
 -- EFFECT: Higher values = more context visible (cursor stays centered-ish)
 vim.o.scrolloff = 10
+-- Horizontal context when nowrap is on (<leader>uw) and long lines scroll sideways.
+vim.o.sidescrolloff = 8
+
+-- Jump back/forward: 'view' restores folds and cursor screen position, not
+-- just the line. 'clean' is Neovim's default; keep both.
+vim.o.jumpoptions = 'clean,view'
 
 -- FOLDING defaults: start fully unfolded; treesitter foldexpr is wired per-buffer
--- in lua/plugins/treesitter.lua when a parser is available.
+-- in lua/plugins/treesitter.lua when a parser is available. foldcolumn stays 0
+-- because foldlevel 99 leaves every fold open and a reserved column would be blank.
 vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 vim.o.spelllang = 'en_us'
-vim.o.foldcolumn = '1'
+vim.o.foldcolumn = '0'
+
+-- WINDOW TITLE: terminal/tmux tab shows Neovim's default file (dir) - Nvim.
+vim.o.title = true
 
 -- SMOOTH SCROLL (replaces neoscroll.nvim — builtin line-wise smooth scroll)
 vim.o.smoothscroll = true

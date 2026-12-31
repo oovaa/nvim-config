@@ -164,7 +164,7 @@ Statusline shows `SPELL` while on. Language: `en_us`.
 | `<leader>gp` | Preview hunk | `gitsigns` |
 | `<leader>gt` | Toggle showing deleted lines | `gitsigns` |
 | `<leader>gb` | Toggle inline git blame | `blame.nvim` |
-| `<leader>ugb` | Toggle virtual-text git blame (starts off) | `git-blame.nvim` |
+| `<leader>ugb` | Toggle virtual-text git blame (starts off) | `blame.nvim` |
 | `]x` / `[x` | Next / prev merge conflict | `git-conflict` |
 | `co` / `ct` / `cb` / `c0` | Take ours / theirs / both / none | `git-conflict` |
 
@@ -329,7 +329,7 @@ onedark, poimandres, rose-pine, and more. Nerd Font required (`have_nerd_font=tr
 - Mason installs LSP servers + formatters/linters. Go-based tools (`gopls`,
   `sqls`, `gofumpt`, `goimports`, `delve`) only when `go` is on `PATH`.
 - `tree-sitter` CLI is required (not via Mason) for `:TSInstall`.
-- `:StartupTime` profiles startup; its headless `+q` omits UI/VimEnter stages, so the log is a lower bound. `:NvimCheckPythonLsp` reports Python tooling.
+- `:StartupTime [file]` profiles a headless boot through `VeryLazy`; pass a file to include its FileType/LSP handlers. The `--startuptime` log is still a lower bound because it stops at first screen update (early-boot only). `:NvimCheckPythonLsp` reports Python tooling.
 - `:SudoWrite` writes a root-owned buffer via `sudo tee`; `:ASToggle` toggles auto-save.
 
 Generic references: [TMUX.md](TMUX.md), [vim-motions-cheatsheet.md](vim-motions-cheatsheet.md) (note: its `ga` char-info is overridden by mini.align `ga` here).

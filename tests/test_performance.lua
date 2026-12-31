@@ -27,7 +27,7 @@ describe('performance', function()
     local n = vim.tbl_count(P)
     assert.is_true(n > 0, 'lazy registry must be populated')
     -- Bumped for planned additions (inc-rename, neotest-golang, nvim-treesitter-textobjects,
-    -- neovim-tips, git-blame.nvim, dropbar.nvim).
+    -- neovim-tips, dropbar.nvim).
     assert.is_true(n <= 75, 'plugin count ' .. n .. ' should stay <= 75')
   end)
 
@@ -266,17 +266,26 @@ describe('performance', function()
   -- runner, while the real start/stop calls would need that parser. Restored
   -- even if the handler throws.
   local function fire_treesitter(buf)
+    -- flush the startup buffer's scheduled treesitter work before stubbing
+    vim.wait(50)
     local rec = { started = {}, installed = {}, stopped = {} }
     local real_start, real_stop, real_cmd = vim.treesitter.start, vim.treesitter.stop, vim.cmd
+    local real_uis = vim.api.nvim_list_uis
     local ok, err = pcall(function()
+      -- the handler skips auto-install in headless sessions; pretend a UI exists
+      vim.api.nvim_list_uis = function() return { { chan = 1 } } end
       vim.treesitter.start = function(b) rec.started[#rec.started + 1] = b end
       vim.treesitter.stop = function(b) rec.stopped[#rec.stopped + 1] = b end
       vim.cmd = function(c)
         if tostring(c):match '^TSInstall' then rec.installed[#rec.installed + 1] = tostring(c) end
       end
       vim.api.nvim_exec_autocmds('FileType', { group = 'treesitter-start', buf = buf })
+      -- install + start are scheduled now, so keep the stubs active until the
+      -- deferred callback has run
+      vim.wait(1000, function() return #rec.started > 0 or #rec.stopped > 0 end, 5)
     end)
     vim.treesitter.start, vim.treesitter.stop, vim.cmd = real_start, real_stop, real_cmd
+    vim.api.nvim_list_uis = real_uis
     if not ok then error(err) end
     return rec
   end

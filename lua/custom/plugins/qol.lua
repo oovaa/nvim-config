@@ -2,8 +2,16 @@
 ---@module 'lazy'
 ---@type LazySpec
 return {
-  -- Git blame inline + hover
-  { 'FabijanZulj/blame.nvim', cmd = 'BlameToggle', keys = { { '<leader>gb', '<cmd>BlameToggle<cr>', desc = 'Git Blame' } }, opts = {} },
+  -- Git blame inline + hover (window view) and virtual text view on <leader>ugb
+  {
+    'FabijanZulj/blame.nvim',
+    cmd = 'BlameToggle',
+    keys = {
+      { '<leader>gb', '<cmd>BlameToggle<cr>', desc = 'Git Blame' },
+      { '<leader>ugb', '<cmd>BlameToggle virtual<cr>', desc = 'Git Blame toggle (virtual text)' },
+    },
+    opts = {},
+  },
 
   -- Merge conflict resolution: highlights conflicted hunks, maps co/ct/cb/c0 +
   -- ]x/[x (buffer-local, conflicted files only). BufReadPre is deliberate: the
@@ -146,14 +154,6 @@ return {
       { '<leader>nte', '<cmd>NeovimTipsEdit<cr>', desc = '[N]eovim [T]ips [E]dit' },
       { '<leader>nta', '<cmd>NeovimTipsAdd<cr>', desc = '[N]eovim [T]ips [A]dd' },
     },
-  },
-
-  -- Git blame via virtual text (distinct from FabijanZulj/blame.nvim at <leader>gb).
-  -- Starts disabled; <leader>ugb toggles it on/off.
-  {
-    'f-person/git-blame.nvim',
-    keys = { { '<leader>ugb', '<cmd>GitBlameToggle<cr>', desc = '[G]it [B]lame toggle (virtual text)' } },
-    opts = { enabled = false },
   },
 
   -- IDE-like breadcrumbs winbar (path + LSP/treesitter symbols).
